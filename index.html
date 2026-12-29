@@ -257,7 +257,7 @@
     .nft-art{display:flex;align-items:center;justify-content:center;border-radius:28%;background:radial-gradient(circle at 30% 20%,#ffffff55,transparent 45%),linear-gradient(145deg,var(--r),#111433 85%);border:1px solid #ffffff40;box-shadow:0 0 14px -2px var(--r)}
     .nft-art span{filter:drop-shadow(0 4px 5px #0009)}
     .r-common{--r:#64748b}.r-uncommon{--r:#10b981}.r-rare{--r:#0ea5e9}.r-epic{--r:#a855f7}.r-legendary{--r:#eab308}.r-mythic{--r:#f43f5e}
-    .case-card{background:radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--c) 45%,transparent),#171b3d 70%);border:1px solid var(--c);transition:transform .15s}
+    .case-card{background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--c) 55%,transparent),#12152e 75%);border:1px solid color-mix(in srgb,var(--c) 70%,white);transition:transform .15s,box-shadow .15s;box-shadow:0 4px 20px rgba(0,0,0,.3)}
     .case-card:active{transform:scale(.96)}
     .box-art{width:100%;height:96px;object-fit:contain;margin-bottom:4px}
   
@@ -288,9 +288,8 @@
     <!-- STICKY TOP HEADER (MoonUp/RubUP style) -->
     <header class="sticky top-0 z-40 glass-strong px-3 py-2.5 flex items-center justify-between border-b border-white/10">
       <button onclick="switchTab('games')" class="flex items-center gap-2 text-left">
-        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 via-purple-600 to-amber-400 flex items-center justify-center shadow-lg shadow-purple-500/40 relative">
-          <span class="text-sm leading-none">🌙</span>
-          <span class="text-[9px] absolute -top-0.5 -right-0.5 text-amber-300 font-black">▲</span>
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/50 relative">
+          <span class="text-base leading-none">🌙</span>
         </div>
         <span class="text-lg font-black tracking-tight">
           <span class="text-white">Sp1n</span><span class="text-amber-400">Up</span>
@@ -306,7 +305,7 @@
 
         <!-- Purple Deposit Button -->
         <button id="openDepositBtn" class="btn-purple rounded-full px-2.5 py-1.5 text-[10px] font-extrabold text-white leading-tight max-w-[110px]">
-          Поповнити Telegram Stars
+          Поповнити
         </button>
 
         <!-- Circular Avatar (opens Profile) -->
@@ -331,8 +330,8 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 live-dot"></span>
                 Sp1nUp Winter Drop
               </div>
-              <h2 class="text-xl font-black text-white leading-tight">З Новим роком!</h2>
-              <p class="text-[11px] text-indigo-100 mt-1 max-w-[220px]">На @sp1nUp випав сніг — лови святкові кейси та NFT подарунки!</p>
+              <h2 class="text-xl font-black text-white leading-tight">Зимовий турнір</h2>
+              <p class="text-[11px] text-indigo-100 mt-1 max-w-[220px]">Відкривай кейси та збирай NFT подарунки!</p>
             </div>
             <div class="text-6xl drop-shadow-[0_6px_18px_rgba(255,255,255,0.35)]">🎄</div>
           </div>
@@ -394,7 +393,7 @@
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <button onclick="document.getElementById('casesSection').scrollIntoView({behavior:'smooth'})" class="rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-fuchsia-600/80 via-indigo-700/80 to-blue-900/90 border border-white/15 h-32 flex flex-col justify-between active:scale-[0.97] transition">
-              <span class="self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-white"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 19 кейсів</span>
+              <span class="self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-white"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 25+ кейсів</span>
               <div class="absolute right-2 bottom-2 text-5xl opacity-90 drop-shadow-lg">📦</div>
               <span class="relative z-10 text-base font-black text-white">Кейси</span>
             </button>
@@ -416,6 +415,18 @@
               <div class="absolute right-2 bottom-2 text-5xl opacity-90 drop-shadow-lg">🎁</div>
               <span class="relative z-10 text-sm font-black text-white leading-tight">Щоденний<br/>бокс</span>
             </button>
+
+            <button onclick="openLuckySpin()" class="rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-cyan-600/85 via-blue-700/85 to-indigo-950/90 border border-cyan-300/35 h-32 flex flex-col justify-between active:scale-[0.97] transition">
+              <span class="self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-cyan-200"><span class="w-1.5 h-1.5 rounded-full bg-cyan-300"></span> x2–x5</span>
+              <div class="absolute right-2 bottom-2 text-5xl opacity-90 drop-shadow-lg">🎡</div>
+              <span class="relative z-10 text-sm font-black text-white leading-tight">Lucky<br/>Spin</span>
+            </button>
+
+            <button onclick="openDoubleMode()" class="rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-rose-600/85 via-pink-700/85 to-fuchsia-950/90 border border-rose-300/35 h-32 flex flex-col justify-between active:scale-[0.97] transition">
+              <span class="self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-300"></span> 50/50</span>
+              <div class="absolute right-2 bottom-2 text-5xl opacity-90 drop-shadow-lg">🎲</div>
+              <span class="relative z-10 text-sm font-black text-white leading-tight">Double<br/>or Nothing</span>
+            </button>
           </div>
         </div>
 
@@ -423,7 +434,7 @@
         <div id="casesSection" class="space-y-3 pt-1">
           <div class="flex items-center justify-between px-1">
             <h3 class="text-base font-black text-white">Доступні кейси</h3>
-            <span class="text-xs font-mono text-slate-400" id="casesCountLabel">19 шт.</span>
+            <span class="text-xs font-mono text-slate-400" id="casesCountLabel">25+ шт.</span>
           </div>
 
           <!-- Category Filter Pills -->
@@ -734,20 +745,26 @@
            TAB 5: ПРОФІЛЬ
            ========================================================= -->
       <section id="tab-profile" class="tab-content hidden space-y-4">
-        <!-- User Card -->
-        <div class="glass rounded-3xl p-4 space-y-3">
-          <div class="flex items-center gap-3.5">
-            <div id="userAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 via-indigo-500 to-cyan-400 flex items-center justify-center text-2xl font-black text-white overflow-hidden shrink-0 border border-white/20">S</div>
+        <!-- User Card (MoonUp style) -->
+        <div class="rounded-3xl p-5 bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-700 border border-white/20 shadow-xl relative overflow-hidden">
+          <div class="flex items-center gap-3.5 relative z-10">
+            <div id="userAvatar" class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-400 via-pink-400 to-cyan-300 flex items-center justify-center text-2xl font-black text-white overflow-hidden shrink-0 border-2 border-white/30 shadow-lg">S</div>
             <div class="flex-1 min-w-0">
-              <h2 id="userName" class="text-base font-black text-white truncate">Гравець Sp1nUp</h2>
-              <p id="userHandle" class="text-xs font-mono text-purple-300 truncate">@sp1nUp_user</p>
-              <p id="userTgId" class="text-[10px] font-mono text-slate-400">ID: 123456789</p>
+              <h2 id="userName" class="text-xl font-black text-white truncate">Гравець Sp1nUp</h2>
+              <p id="userHandle" class="text-xs text-indigo-100 truncate">username не вказано</p>
+              <p id="userTgId" class="text-[11px] font-mono text-indigo-200 mt-0.5">ID: 123456789</p>
             </div>
-            
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="openDepositModal()" class="btn-purple py-2.5 rounded-xl text-xs font-black text-white">Поповнити ⭐</button>
-            <button onclick="openSupportModal()" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-black text-cyan-200">Підтримка 💬</button>
+          <div class="mt-4 relative z-10">
+            <div class="text-4xl font-black text-white flex items-center gap-2">
+              <span id="profileBalance">0</span>
+              <span class="text-amber-300 text-3xl">⭐</span>
+            </div>
+            <p class="text-xs text-indigo-200 mt-1">≈ $0</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 mt-4 relative z-10">
+            <button onclick="openDepositModal()" class="py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-black font-black text-sm shadow-lg active:scale-95 transition">Поповнити</button>
+            <button onclick="openSupportModal()" class="py-3 rounded-2xl bg-black/40 hover:bg-black/50 border border-white/20 text-white font-black text-sm active:scale-95 transition">Виведення</button>
           </div>
         </div>
 
@@ -1034,6 +1051,11 @@
     // =========================================================
     const RARITY_LABELS = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' };
     const ITEM_POOL = [
+      { id: "star1", name: "1 ⭐", emoji: "⭐", value: 1, rarity: "common", type: "GIFT" },
+      { id: "star3", name: "3 ⭐", emoji: "⭐", value: 3, rarity: "common", type: "GIFT" },
+      { id: "heart", name: "Сердечко", emoji: "❤️", value: 15, rarity: "common", type: "GIFT" },
+      { id: "bag", name: "Мішок", emoji: "👜", value: 15, rarity: "common", type: "GIFT" },
+      { id: "mini_diamond", name: "Міні Алмаз", emoji: "💎", value: 15, rarity: "uncommon", type: "GIFT" },
       { id: "lol_pop", name: "Lol Pop", emoji: "🍭", value: 317, rarity: "common", type: "NFT" },
       { id: "pet_snake", name: "Pet Snake", emoji: "🐍", value: 333, rarity: "common", type: "NFT" },
       { id: "fresh_socks", name: "Fresh Socks", emoji: "🧦", value: 357, rarity: "common", type: "NFT" },
@@ -1070,13 +1092,17 @@
     };
 
     const CASES = [
-      { id:'daily_free', name:'Щоденний кейс', cat:'free', emoji:'🎁', c1:'#34d399', c2:'#065f46', items:['lol_pop', 'pet_snake', 'fresh_socks', 'tama', 'santa'] },
+      { id:'daily_free', name:'Щоденний кейс', cat:'free', emoji:'🎁', c1:'#34d399', c2:'#065f46', items:['star1', 'star1', 'star3', 'heart', 'bag', 'mini_diamond', 'lol_pop'] },
       { id:'free_nft', name:'Безкоштовний NFT', cat:'free', emoji:'🎀', c1:'#e879f9', c2:'#6b21a8', items:['lol_pop', 'faith', 'pen', 'toy_bear', 'cap'], isFreeNft:true },
-      { id:'candy', name:'Цукерка', cat:'gifts', emoji:'🍭', c1:'#f9a8d4', c2:'#be185d', items:['lol_pop', 'pet_snake', 'fresh_socks', 'tama', 'faith'] },
+      { id:'cheap1', name:'Міні', cat:'gifts', emoji:'⭐', c1:'#fde68a', c2:'#b45309', items:['star1', 'star3', 'heart', 'bag', 'mini_diamond'] },
+      { id:'cheap2', name:'Сердечка', cat:'gifts', emoji:'❤️', c1:'#f43f5e', c2:'#7f1d1d', items:['heart', 'heart', 'bag', 'mini_diamond', 'star3'] },
+      { id:'cheap3', name:'Мішки', cat:'gifts', emoji:'👜', c1:'#a78bfa', c2:'#4c1d95', items:['bag', 'heart', 'mini_diamond', 'lol_pop', 'star1'] },
       { id:'winter', name:'Зимовий', cat:'gifts', emoji:'❄️', c1:'#7dd3fc', c2:'#1d4ed8', items:['fresh_socks', 'santa', 'top_hat', 'skull_flower', 'toy_bear'] },
       { id:'starter', name:'Стартовий', cat:'gifts', emoji:'📦', c1:'#93c5fd', c2:'#3730a3', items:['lol_pop', 'tama', 'sword', 'pen', 'stilettos'] },
       { id:'magic', name:'Магія', cat:'gifts', emoji:'🪄', c1:'#c4b5fd', c2:'#5b21b6', items:['faith', 'broom', 'skull_flower', 'genie', 'sharp'] },
       { id:'snake', name:'Змія', cat:'gifts', emoji:'🐍', c1:'#a3e635', c2:'#3f6212', items:['pet_snake', 'sword', 'broom', 'stilettos', 'signet'] },
+      { id:'socks', name:'Шкарпетки', cat:'gifts', emoji:'🧦', c1:'#fca5a5', c2:'#7f1d1d', items:['fresh_socks', 'lol_pop', 'tama', 'santa', 'pen'] },
+      { id:'amulet', name:'Амулет', cat:'gifts', emoji:'🧿', c1:'#67e8f9', c2:'#0e7490', items:['faith', 'skull_flower', 'broom', 'genie', 'sharp'] },
       { id:'warrior', name:'Воїн', cat:'nft', emoji:'⚔️', c1:'#cbd5e1', c2:'#334155', items:['sword', 'top_hat', 'papakha', 'sharp', 'helmet'] },
       { id:'style', name:'Стиль', cat:'nft', emoji:'🕶️', c1:'#fda4af', c2:'#9f1239', items:['pen', 'stilettos', 'watch', 'perfume', 'glasses'] },
       { id:'bears', name:'Ведмедики', cat:'nft', emoji:'🧸', c1:'#fcd34d', c2:'#92400e', items:['santa', 'broom', 'genie', 'toy_bear', 'gem'] },
@@ -1084,11 +1110,14 @@
       { id:'frogs', name:'Жаби', cat:'nft', emoji:'🐸', c1:'#86efac', c2:'#166534', items:['skull_flower', 'frog', 'watch', 'cat', 'pepe'] },
       { id:'cats', name:'Коти', cat:'nft', emoji:'🐾', c1:'#d8b4fe', c2:'#4c1d95', items:['top_hat', 'signet', 'frog', 'glasses', 'cat'] },
       { id:'neon', name:'Неон', cat:'nft', emoji:'⚡', c1:'#f0abfc', c2:'#4338ca', items:['stilettos', 'genie', 'sharp', 'perfume', 'helmet'] },
+      { id:'perfume', name:'Парфум', cat:'nft', emoji:'🧴', c1:'#f9a8d4', c2:'#831843', items:['perfume', 'watch', 'gem', 'glasses', 'cat'] },
       { id:'peach', name:'Персик', cat:'premium', emoji:'🍑', c1:'#fdba74', c2:'#c2410c', items:['toy_bear', 'watch', 'glasses', 'helmet', 'peach'] },
       { id:'durov', name:'Кепка', cat:'premium', emoji:'🧢', c1:'#64748b', c2:'#020617', items:['diamond', 'gem', 'perfume', 'peach', 'cap'] },
       { id:'royal', name:'Royal', cat:'premium', emoji:'👑', c1:'#fde68a', c2:'#a16207', items:['watch', 'glasses', 'peach', 'cat', 'cap'] },
       { id:'mythic', name:'Mythic', cat:'premium', emoji:'🔥', c1:'#fb7185', c2:'#581c87', items:['perfume', 'helmet', 'cat', 'cap', 'pepe'] },
-      { id:'elite', name:'Elite', cat:'premium', emoji:'🏆', c1:'#facc15', c2:'#7c2d12', items:['peach', 'cat', 'cap', 'pepe'] }
+      { id:'elite', name:'Elite', cat:'premium', emoji:'🏆', c1:'#facc15', c2:'#7c2d12', items:['peach', 'cat', 'cap', 'pepe'] },
+      { id:'galaxy', name:'Galaxy', cat:'premium', emoji:'🌌', c1:'#a78bfa', c2:'#1e1b4b', items:['glasses', 'helmet', 'peach', 'cap', 'pepe'] },
+      { id:'legend', name:'Legend', cat:'premium', emoji:'✨', c1:'#fbbf24', c2:'#78350f', items:['cat', 'cap', 'peach', 'helmet', 'pepe'] }
     ];
 
     // шанс тим менший, чим дорожчий приз; ціна = середній виграш / 0.9
@@ -1107,6 +1136,11 @@
     const G='#fcd34d',W='#f8fafc',K='#1e1b4b',Pk='#f472b6',B='#38bdf8',Gr='#4ade80',Rd='#f43f5e',V='#a78bfa',Br='#b45309';
     const ring=(c)=>L('M50 40a22 22 0 1 0 .1 0',G,9)+P('M36 28l8-12h12l8 12-14 16z',c)+L('M37 28h26',W,2);
     const ICONS = {
+      star1: C(50,50,28,'#fbbf24')+C(50,50,18,'#fde68a')+P('M50 22l6 14 15 2-11 10 3 15-13-7-13 7 3-15-11-10 15-2z','#fff'),
+      star3: C(50,50,32,'#f59e0b')+C(50,50,20,'#fbbf24')+P('M50 18l7 16 17 2-13 12 3 17-14-8-14 8 3-17-13-12 17-2z','#fff'),
+      heart: P('M50 80C20 55 10 35 25 22c10-8 20-2 25 8 5-10 15-16 25-8 15 13 5 33-25 58z','#f43f5e')+P('M50 70C28 52 22 38 32 28c6-5 12-1 18 6 6-7 12-11 18-6 10 10 4 24-18 42z','#fda4af'),
+      bag: P('M28 38h44v42H28z','#a78bfa')+P('M36 38V28a14 14 0 0 1 28 0v10','none')+L('M36 38V28a14 14 0 0 1 28 0v10','#c4b5fd',6)+R(32,70,36,8,'#7c3aed',4),
+      mini_diamond: P('M50 18l22 18-22 46-22-46z','#67e8f9')+P('M28 36h44L50 18z','#a5f3fc')+P('M38 36l12 46 12-46z','#22d3ee'),
       lol_pop: L('M50 55V90',W)+C(50,36,24,Pk)+L('M50 36a7 7 0 0 1 7 7 13 13 0 0 1-20-7 19 19 0 0 1 32-6',W,5),
       pet_snake: L('M25 80q50 8 45-12T35 52q-10-16 15-20t15-12',Gr,12)+C(66,20,10,Gr)+C(69,18,3,K),
       fresh_socks: P('M35 12h24v42l17 17q6 14-10 18-9 1-28-18-4-4-3-12z',W)+R(35,20,24,7,Rd,0)+R(35,32,24,7,B,0),
@@ -1281,6 +1315,8 @@
 
     function updateHeaderAndStats() {
       document.getElementById('headerStars').textContent = fmt(state.balance);
+      const pb = document.getElementById('profileBalance');
+      if (pb) pb.textContent = fmt(state.balance);
       document.getElementById('statTurnover').textContent = fmt(state.turnover);
       document.getElementById('statCasesOpened').textContent = fmt(state.casesOpened);
       document.getElementById('statRefCount').textContent = fmt(state.referralsCount);
@@ -1375,10 +1411,10 @@
       document.getElementById('casesCountLabel').textContent = `${list.length} шт.`;
       document.getElementById('casesGrid').innerHTML = list.map((c) => {
         const priceLabel = c.id === 'daily_free' ? getDailyCdText() : (c.isFreeNft ? '0 ⭐, 5 друзів' : `${fmt(c.price)} ⭐`);
-        return `<button data-case-id="${c.id}" class="case-card rounded-3xl p-3 text-center" style="--c:${c.c1}">
+        return `<button data-case-id="${c.id}" class="case-card rounded-3xl p-3 text-center relative overflow-hidden" style="--c:${c.c1}">
           ${boxArt(c)}
-          <div class="font-black text-sm text-white">${c.name}</div>
-          <div class="mt-2 inline-block px-3 py-1 rounded-xl bg-black/50 text-xs font-black text-amber-300">${priceLabel}</div>
+          <div class="font-black text-sm text-white mt-1">${c.name}</div>
+          <div class="absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gradient-to-r from-purple-600 to-indigo-500 text-[11px] font-black text-white shadow-lg">${priceLabel}</div>
         </button>`;
       }).join('');
       document.querySelectorAll('.case-card').forEach((card) => card.addEventListener('click', () => {
@@ -1725,7 +1761,7 @@
       document.getElementById('confirmDepositBtn').textContent = `Отримати ${fmt(total)} ⭐`;
     }
 
-    const API_URL = 'https://sp11nnnnupp.onrender.com';
+    const API_URL = 'https://sp1nup-backend1.onrender.com';
 
     document.getElementById('confirmDepositBtn').addEventListener('click', async () => {
       const { base, total } = calcDep();
@@ -1857,6 +1893,51 @@
             <div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-sm shrink-0">${tx.kind === 'withdraw' ? '📤' : tx.kind === 'sell' ? '💰' : '⭐'}</div><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${tx.title}</div><div class="text-[10px] font-mono text-slate-400">${tx.id} • ${tx.time}</div></div></div>
             <div class="text-right shrink-0"><div class="text-xs font-bold text-amber-300">${tx.amount}</div><span class="text-[9px] font-bold text-emerald-300">${tx.status}</span></div>
           </div>`).join('');
+    }
+
+    // =========================================================
+    // 10. NEW MODES: Lucky Spin & Double or Nothing
+    // =========================================================
+    function openLuckySpin() {
+      const stake = Math.min(100, Math.max(10, Math.floor(state.balance * 0.1)));
+      if (state.balance < stake) { showToast('Недостатньо зірок для Lucky Spin'); return; }
+      if (!confirm(`Lucky Spin за ${stake} ⭐?\nШанс x2 (40%) / x3 (15%) / x5 (5%)`)) return;
+      state.balance -= stake;
+      const r = Math.random();
+      let mult = 0, msg = 'Не пощастило';
+      if (r < 0.05) { mult = 5; msg = 'x5! Великий виграш!'; }
+      else if (r < 0.20) { mult = 3; msg = 'x3!'; }
+      else if (r < 0.60) { mult = 2; msg = 'x2!'; }
+      const win = Math.floor(stake * mult);
+      if (win > 0) {
+        state.balance += win;
+        addTx({ kind: 'deposit', title: `Lucky Spin ${msg}`, amount: `+${fmt(win - stake)} ⭐`, status: 'Виграш' });
+        spawnConfetti(); haptic('success');
+      } else {
+        addTx({ kind: 'sell', title: 'Lucky Spin', amount: `-${fmt(stake)} ⭐`, status: 'Програш' });
+        haptic('error');
+      }
+      saveState(); updateHeaderAndStats(); renderHistory();
+      showToast(msg);
+    }
+
+    function openDoubleMode() {
+      const stake = Math.min(200, Math.max(20, Math.floor(state.balance * 0.15)));
+      if (state.balance < stake) { showToast('Недостатньо зірок для Double'); return; }
+      if (!confirm(`Double or Nothing за ${stake} ⭐?\nШанс 50/50 подвоїти`)) return;
+      state.balance -= stake;
+      const win = Math.random() < 0.5;
+      if (win) {
+        state.balance += stake * 2;
+        addTx({ kind: 'deposit', title: 'Double or Nothing', amount: `+${fmt(stake)} ⭐`, status: 'Виграш' });
+        spawnConfetti(); haptic('success');
+        showToast('Подвоїв! +' + fmt(stake) + ' ⭐');
+      } else {
+        addTx({ kind: 'sell', title: 'Double or Nothing', amount: `-${fmt(stake)} ⭐`, status: 'Програш' });
+        haptic('error');
+        showToast('Не пощастило');
+      }
+      saveState(); updateHeaderAndStats(); renderHistory();
     }
 
     // INIT
