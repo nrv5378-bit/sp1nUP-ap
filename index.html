@@ -1,0 +1,946 @@
+<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sp1nUp (@sp1nUp) — Fragment NFT, Кейси та Telegram Stars</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #040509;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .obsidian-shell {
+      position: relative;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 12% 4%, rgba(99, 102, 241, 0.22), transparent 40%),
+        radial-gradient(circle at 90% 24%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 50% 88%, rgba(245, 158, 11, 0.12), transparent 45%),
+        linear-gradient(180deg, #06070d 0%, #0b0d18 55%, #06070d 100%);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bento-card {
+      background: rgba(16, 20, 36, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .glass-bar {
+      background: rgba(8, 10, 20, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+    .btn-indigo {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #0ea5e9 140%);
+      box-shadow: 0 6px 22px rgba(99, 102, 241, 0.38);
+      transition: transform 0.14s ease, opacity 0.2s ease;
+    }
+    .btn-indigo:active:not(:disabled) { transform: scale(0.96); }
+    .btn-indigo:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-amber {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.32);
+      transition: transform 0.14s ease;
+    }
+    .btn-amber:active:not(:disabled) { transform: scale(0.96); }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.32);
+    }
+    .center-dock-btn {
+      background: radial-gradient(circle at 30% 20%, #818cf8, #4f46e5 60%, #111827 100%);
+      border: 2px solid rgba(165, 180, 252, 0.75);
+      box-shadow: 0 0 24px rgba(99, 102, 241, 0.6), 0 8px 20px rgba(0, 0, 0, 0.6);
+      transition: transform 0.15s ease;
+    }
+    .center-dock-btn:active { transform: scale(0.93); }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track { display: flex; width: max-content; animation: tickerScroll 38s linear infinite; }
+    .ticker-track:hover { animation-play-state: paused; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .rarity-common { border-color: rgba(148, 163, 184, 0.35); }
+    .rarity-uncommon { border-color: rgba(16, 185, 129, 0.55); }
+    .rarity-rare { border-color: rgba(56, 189, 248, 0.6); }
+    .rarity-epic { border-color: rgba(168, 85, 247, 0.65); }
+    .rarity-legendary { border-color: rgba(250, 204, 21, 0.78); }
+    .rarity-mythic { border-color: rgba(244, 63, 94, 0.85); box-shadow: inset 0 0 24px rgba(244, 63, 94, 0.18); }
+    .badge-common { background: rgba(148,163,184,0.18); color: #cbd5e1; }
+    .badge-uncommon { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .badge-rare { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+    .badge-epic { background: rgba(168,85,247,0.22); color: #d8b4fe; }
+    .badge-legendary { background: rgba(250,204,21,0.2); color: #fde047; }
+    .badge-mythic { background: rgba(244,63,94,0.28); color: #fda4af; }
+    .type-nft { background: rgba(99, 102, 241, 0.24); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.45); }
+    .type-gift { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.42); }
+    @keyframes softPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .live-dot { animation: softPulse 1.3s infinite; }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake-loss { animation: shakeX 0.42s ease-in-out; }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece { position: fixed; top: 0; width: 8px; height: 13px; z-index: 9999; pointer-events: none; animation: confettiFall 2.2s ease-out forwards; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up { animation: fadeUp 0.2s ease-out; }
+    input[type="range"].obsidian-slider {
+      -webkit-appearance: none; appearance: none; height: 6px;
+      background: rgba(255,255,255,0.12); border-radius: 9999px; outline: none;
+    }
+    input[type="range"].obsidian-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 22px; height: 22px;
+      border-radius: 9999px; background: linear-gradient(135deg, #6366f1, #10b981);
+      border: 2px solid #eef2ff; cursor: pointer;
+    }
+  </style>
+</head>
+<body class="flex justify-center">
+  <div class="obsidian-shell w-full max-w-[460px] relative flex flex-col border-x border-white/[0.06] shadow-2xl">
+
+    <!-- TOP HEADER -->
+    <header class="sticky top-0 z-40 glass-bar px-3.5 py-2.5 flex items-center justify-between border-b border-white/[0.08]">
+      <button onclick="switchTab('games')" class="flex items-center gap-2 text-left">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-emerald-400 to-amber-400 p-[1.5px] shadow-lg shadow-indigo-500/25">
+          <div class="w-full h-full rounded-[10px] bg-[#090b15] flex items-center justify-center text-sm">⚡</div>
+        </div>
+        <div class="leading-none">
+          <span class="text-base font-black tracking-tight text-white">Sp1n<span class="text-emerald-400">Up</span></span>
+          <div class="text-[9px] font-mono text-slate-400">@sp1nUp</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="headerBalanceBtn" class="flex items-center gap-1.5 bg-white/[0.06] border border-white/10 rounded-full px-3 py-1.5 active:scale-95 transition">
+          <span class="text-amber-400 text-xs">⭐</span>
+          <span id="headerStars" class="text-xs font-black font-mono text-white">1 000</span>
+        </button>
+        <button id="openDepositBtn" class="btn-indigo rounded-full px-3.5 py-1.5 text-xs font-extrabold text-white whitespace-nowrap">
+          Поповнити
+        </button>
+        <button id="headerAvatarBtn" class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-emerald-500 border border-white/20 flex items-center justify-center text-xs font-black text-white overflow-hidden shrink-0">
+          S
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 flex-1 pb-28 px-3.5 pt-3 space-y-4">
+
+      <!-- TAB 1: ІГРИ / КЕЙСИ (Bento Layout + Fragment Ticker) -->
+      <section id="tab-games" class="tab-content space-y-4">
+        <!-- Bento Hero -->
+        <div class="grid grid-cols-12 gap-2.5">
+          <div class="col-span-8 bento-card rounded-3xl p-4 relative overflow-hidden border-indigo-400/25">
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 mb-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+              FRAGMENT FLOOR LIVE
+            </div>
+            <h2 class="text-lg font-black text-white leading-tight">Obsidian Drops</h2>
+            <p class="text-[11px] text-slate-300 mt-1">54 колекції NFT та подарунків з цінами Fragment у TON і ⭐.</p>
+            <div class="mt-3 flex items-center gap-2">
+              <button onclick="switchTab('catalog')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-bold text-white">Каталог NFT</button>
+              <button onclick="openCaseModal('free_nft')" class="btn-amber px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-950">NFT за 5 друзів</button>
+            </div>
+          </div>
+
+          <button onclick="handleDailyCaseClick()" class="col-span-4 bento-card rounded-3xl p-3 flex flex-col items-center justify-between text-center border-emerald-400/35 active:scale-95 transition">
+            <span class="text-[9px] font-mono font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">DAILY 0⭐</span>
+            <div class="text-4xl my-1">🎁</div>
+            <div class="leading-tight">
+              <div class="text-xs font-black text-white">Щоденний</div>
+              <div id="heroDailySub" class="text-[9px] text-emerald-300 font-semibold mt-0.5">2 канали</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Live Fragment Floor Ticker -->
+        <div class="flex items-center gap-2">
+          <div class="bento-card rounded-2xl px-2.5 py-2 flex flex-col items-center justify-center shrink-0 border-amber-400/30">
+            <span class="w-2 h-2 rounded-full bg-amber-400 live-dot mb-0.5"></span>
+            <span class="text-[8px] font-mono font-black text-amber-300">FLOOR</span>
+          </div>
+          <div class="flex-1 overflow-hidden rounded-2xl">
+            <div id="fragmentTicker" class="ticker-track gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Quick Actions Bento Strip -->
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="switchTab('earn')" class="bento-card rounded-2xl p-3 text-left active:scale-95 transition">
+            <div class="text-xl mb-1">📋</div>
+            <div class="text-xs font-black text-white">Заробіток</div>
+            <div class="text-[10px] text-emerald-300 font-mono">Стрік + канали</div>
+          </button>
+          <button onclick="switchTab('bonuses')" class="bento-card rounded-2xl p-3 text-left active:scale-95 transition">
+            <div class="text-xl mb-1">👥</div>
+            <div class="text-xs font-black text-white">Реферали</div>
+            <div class="text-[10px] text-amber-300 font-mono" id="homeRefProgress">0 / 5 друзів</div>
+          </button>
+          <button onclick="openSupportModal()" class="bento-card rounded-2xl p-3 text-left active:scale-95 transition">
+            <div class="text-xl mb-1">🛟</div>
+            <div class="text-xs font-black text-white">Підтримка</div>
+            <div class="text-[10px] text-indigo-300 font-mono">Бот 24/7</div>
+          </button>
+        </div>
+
+        <!-- Cases Section -->
+        <div id="casesSection" class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-base font-black text-white">Кейси</h3>
+            <span class="text-xs font-mono text-slate-400" id="casesCountLabel">16 шт.</span>
+          </div>
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <button data-cat="all" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-500 text-white">Усі</button>
+            <button data-cat="free" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/[0.05] text-slate-300 border border-white/10">Безкоштовні</button>
+            <button data-cat="nft" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/[0.05] text-slate-300 border border-white/10">NFT</button>
+            <button data-cat="gifts" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/[0.05] text-slate-300 border border-white/10">Подарки</button>
+            <button data-cat="premium" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/[0.05] text-slate-300 border border-white/10">Преміум</button>
+          </div>
+          <div id="casesGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: КАТАЛОГ NFT (Fragment Floor Catalog) -->
+      <section id="tab-catalog" class="tab-content hidden space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-black text-white">Каталог NFT Fragment</h2>
+            <p class="text-[11px] text-slate-400">Орієнтовні floor-ціни (кінець грудня 2026)</p>
+          </div>
+          <button id="togglePriceUnitBtn" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-xs font-mono font-black text-indigo-200">
+            TON / ⭐
+          </button>
+        </div>
+
+        <!-- Search & Rarity Filter -->
+        <div class="bento-card rounded-2xl p-3 space-y-2.5">
+          <input id="nftSearchInput" type="search" placeholder="Пошук колекції (Pepe, Cup, Watch, Ring...)" class="w-full px-3.5 py-2 rounded-xl bg-black/45 border border-white/10 text-xs text-white outline-none focus:border-indigo-400" />
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button data-rarity="all" class="rarity-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-500 text-white">Усі</button>
+            <button data-rarity="mythic" class="rarity-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/5 text-rose-300 border border-white/10">Mythic</button>
+            <button data-rarity="legendary" class="rarity-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/5 text-amber-300 border border-white/10">Legendary</button>
+            <button data-rarity="epic" class="rarity-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/5 text-purple-300 border border-white/10">Epic</button>
+            <button data-rarity="rare" class="rarity-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/5 text-sky-300 border border-white/10">Rare</button>
+            <button data-rarity="uncommon" class="rarity-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/5 text-emerald-300 border border-white/10">Uncommon</button>
+            <button data-rarity="common" class="rarity-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/5 text-slate-300 border border-white/10">Common</button>
+          </div>
+        </div>
+
+        <div id="catalogStatsBar" class="text-[11px] font-mono text-slate-400 px-1">Показано: 54 колекцій</div>
+        <div id="catalogGrid" class="grid grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- TAB 3: АПГРЕЙД -->
+      <section id="tab-upgrade" class="tab-content hidden space-y-3.5">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <button id="upgSoundBtn" class="w-9 h-9 rounded-full bento-card flex items-center justify-center text-sm">🔊</button>
+            <button id="upgFastBtn" class="w-9 h-9 rounded-full bento-card flex items-center justify-center text-sm">⚡</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="showToast('Обери ставку та NFT з каталогу для апгрейду!')" class="w-9 h-9 rounded-full bento-card flex items-center justify-center text-sm">ℹ️</button>
+            <div class="w-9 h-9 rounded-full bento-card border-emerald-400/40 flex items-center justify-center text-sm text-emerald-400">🛡️</div>
+          </div>
+        </div>
+
+        <div id="upgradeCardBox" class="bento-card rounded-3xl py-5 flex flex-col items-center justify-center relative">
+          <div class="relative w-56 h-56 flex items-center justify-center">
+            <svg viewBox="0 0 260 260" class="w-full h-full absolute inset-0">
+              <circle cx="130" cy="130" r="114" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
+              <circle cx="130" cy="130" r="98" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="18" />
+              <text x="130" y="28" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">100%</text>
+              <text x="28" y="134" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">50%</text>
+              <text x="232" y="134" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">50%</text>
+            </svg>
+            <div id="upgradeWheelContainer" class="w-full h-full absolute inset-0 transition-transform duration-[4000ms] ease-[cubic-bezier(0.12,0.85,0.16,1)]">
+              <svg viewBox="0 0 260 260" class="w-full h-full -rotate-90">
+                <defs>
+                  <linearGradient id="obsWinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="55%" stop-color="#6366f1" />
+                    <stop offset="100%" stop-color="#fbbf24" />
+                  </linearGradient>
+                </defs>
+                <circle id="upgradeWinArc" cx="130" cy="130" r="98" fill="none" stroke="url(#obsWinGrad)" stroke-width="18" stroke-dasharray="0 616" />
+              </svg>
+            </div>
+            <div class="absolute bottom-5 z-20 pointer-events-none">
+              <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-b-[16px] border-b-amber-400"></div>
+            </div>
+            <div class="w-36 h-36 rounded-full bg-[#090b15]/95 border border-white/10 flex flex-col items-center justify-center z-10 pointer-events-none">
+              <span id="upgradeChanceText" class="text-4xl font-black font-mono text-white">0%</span>
+              <span id="upgradeStatusText" class="text-[11px] font-semibold text-slate-400 mt-1 text-center px-3">виберіть NFT</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="chooseStakeBtn" class="bento-card rounded-3xl p-4 min-h-[120px] flex flex-col items-center justify-center text-center hover:border-indigo-400/50 transition">
+            <div id="selectedStakePreview" class="flex flex-col items-center justify-center">
+              <span class="text-amber-400 text-2xl font-black mb-1">⌄</span>
+              <span class="text-xs font-bold text-slate-200 leading-snug">Виберіть NFT<br/>та/або баланс</span>
+            </div>
+          </button>
+          <button id="chooseTargetBtn" class="bento-card rounded-3xl p-4 min-h-[120px] flex flex-col items-center justify-center text-center hover:border-emerald-400/50 transition">
+            <div id="selectedTargetPreview" class="flex flex-col items-center justify-center">
+              <span class="text-emerald-400 text-2xl font-black mb-1">⌃</span>
+              <span class="text-xs font-bold text-slate-200 leading-snug">Цільовий NFT<br/>для апгрейду</span>
+            </div>
+          </button>
+        </div>
+
+        <button id="spinUpgradeBtn" disabled class="btn-amber w-full py-3.5 rounded-2xl text-slate-950 font-black text-sm flex flex-col items-center justify-center leading-tight disabled:opacity-45 disabled:shadow-none">
+          <span>⌃ Покращити</span>
+          <span id="upgBtnSub" class="text-[10px] font-semibold opacity-80">додайте NFT або суму</span>
+        </button>
+
+        <div class="bento-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-300">Сума балансу:</span>
+            <span class="font-mono font-bold text-amber-300"><span id="upgBalanceVal">0</span> ⭐ <span class="text-slate-400">(макс. <span id="upgBalanceMax">0</span> ⭐)</span></span>
+          </div>
+          <input id="upgBalanceSlider" type="range" min="0" max="100" value="0" class="obsidian-slider w-full" />
+          <div class="grid grid-cols-5 gap-1.5">
+            <button data-bpct="0" class="bpct-btn py-1.5 rounded-xl bg-white/[0.05] border border-white/10 text-[11px] font-bold">0</button>
+            <button data-bpct="10" class="bpct-btn py-1.5 rounded-xl bg-white/[0.05] border border-white/10 text-[11px] font-bold">+10%</button>
+            <button data-bpct="25" class="bpct-btn py-1.5 rounded-xl bg-white/[0.05] border border-white/10 text-[11px] font-bold">+25%</button>
+            <button data-bpct="50" class="bpct-btn py-1.5 rounded-xl bg-white/[0.05] border border-white/10 text-[11px] font-bold">+50%</button>
+            <button data-bpct="100" class="bpct-btn py-1.5 rounded-xl bg-indigo-500/25 border border-indigo-400/45 text-[11px] font-bold text-indigo-200">MAX</button>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 pt-1 border-t border-white/[0.06]">
+            <button data-mult="1.5" class="mult-btn py-1.5 rounded-xl bg-white/[0.05] text-[11px] font-mono font-bold text-emerald-300 border border-white/10">x1.5</button>
+            <button data-mult="2" class="mult-btn py-1.5 rounded-xl bg-white/[0.05] text-[11px] font-mono font-bold text-emerald-300 border border-white/10">x2</button>
+            <button data-mult="5" class="mult-btn py-1.5 rounded-xl bg-white/[0.05] text-[11px] font-mono font-bold text-indigo-300 border border-white/10">x5</button>
+            <button data-mult="10" class="mult-btn py-1.5 rounded-xl bg-white/[0.05] text-[11px] font-mono font-bold text-amber-300 border border-white/10">x10</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: БОНУСИ / ЗАРОБІТОК -->
+      <section id="tab-bonuses" class="tab-content hidden space-y-4">
+        <h2 class="text-xl font-black text-white">Бонуси та завдання</h2>
+
+        <!-- Referral Card -->
+        <div class="rounded-3xl p-4 bg-gradient-to-br from-emerald-600/85 via-teal-700/80 to-slate-950 border border-emerald-400/35 space-y-3.5">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-emerald-100">Реферальна програма</div>
+              <div class="text-3xl font-black text-white mt-1">+1 <span class="text-amber-300 text-2xl">⭐</span></div>
+              <div class="text-xs font-bold text-emerald-100/90">за друга + прогрес до безкоштовного NFT</div>
+            </div>
+            <div class="text-4xl bg-black/25 p-2.5 rounded-2xl border border-white/15">👥</div>
+          </div>
+          <div class="rounded-2xl border border-dashed border-emerald-200/50 bg-black/30 px-3 py-2.5 flex items-center gap-2">
+            <span>🔗</span>
+            <input id="refLinkInput" type="text" readonly value="t.me/sp1nUp_bot?start=ref_12345" class="flex-1 bg-transparent text-xs font-mono text-white outline-none truncate" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="copyRefBtn" class="py-2.5 rounded-2xl bg-emerald-950/80 border border-emerald-300/35 text-xs font-black text-white">Скопіювати</button>
+            <button id="shareRefBtn" class="btn-indigo py-2.5 rounded-2xl text-xs font-black text-white">Поділитися</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-center">
+            <div><div class="text-[9px] uppercase text-emerald-100/75">Запрошено</div><div class="text-base font-black text-white" id="bonusRefCount">0</div></div>
+            <div><div class="text-[9px] uppercase text-emerald-100/75">Активних</div><div class="text-base font-black text-white" id="bonusRefActive">0</div></div>
+            <div><div class="text-[9px] uppercase text-emerald-100/75">Зароблено</div><div class="text-base font-black text-amber-300"><span id="bonusRefEarned">0</span> ⭐</div></div>
+          </div>
+        </div>
+
+        <!-- 5 Friends Free NFT Unlock -->
+        <div class="bento-card rounded-3xl p-4 border-amber-400/35 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-black text-white">🎁 Безкоштовний NFT Кейс</h3>
+              <p class="text-[11px] text-slate-300">Запроси 5 друзів щоб забрати свій NFT!</p>
+            </div>
+            <span class="text-xs font-mono font-black text-amber-300" id="freeNftProgressText">0 / 5</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-black/50 overflow-hidden border border-white/10">
+            <div id="freeNftProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-emerald-400 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="bonusPendingNftInfo" class="text-[11px] text-slate-300"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="demoAddFriendBtn" class="py-2 rounded-xl bg-white/[0.07] border border-white/10 text-xs font-bold text-emerald-300">+1 друг (тест)</button>
+            <button id="bonusOpenFreeNftBtn" class="btn-amber py-2 rounded-xl text-xs font-black text-slate-950">Відкрити / Забрати</button>
+          </div>
+        </div>
+
+        <!-- Required Channels -->
+        <div id="channelTasksBlock" class="space-y-2.5">
+          <div class="bento-card rounded-3xl p-3.5 border-indigo-400/30 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/35 flex items-center justify-center text-xl">📢</div>
+                <div>
+                  <div class="text-xs font-black text-white">Канал @sp1nUPLIVE</div>
+                  <div class="text-[10px] text-slate-400">Обов'язково для щоденного кейсу</div>
+                </div>
+              </div>
+              <span class="text-xs font-black text-amber-300">+15 ⭐</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="https://t.me/sp1nUPLIVE" target="_blank" rel="noopener" class="py-2 rounded-xl bg-indigo-500/20 border border-indigo-400/35 text-center text-xs font-bold text-indigo-200">Відкрити канал</a>
+              <button data-ch="live" class="verify-ch-btn py-2 rounded-xl btn-emerald text-slate-950 text-xs font-black">Перевірити</button>
+            </div>
+          </div>
+          <div class="bento-card rounded-3xl p-3.5 border-indigo-400/30 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-xl">📰</div>
+                <div>
+                  <div class="text-xs font-black text-white">Канал @sp1nupNEWS</div>
+                  <div class="text-[10px] text-slate-400">Обов'язково для щоденного кейсу</div>
+                </div>
+              </div>
+              <span class="text-xs font-black text-amber-300">+15 ⭐</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="https://t.me/sp1nupNEWS" target="_blank" rel="noopener" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-center text-xs font-bold text-emerald-200">Відкрити канал</a>
+              <button data-ch="news" class="verify-ch-btn py-2 rounded-xl btn-emerald text-slate-950 text-xs font-black">Перевірити</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Streak -->
+        <div class="bento-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-black text-white">Щоденний стрік (7 днів)</h3>
+              <p class="text-[11px] text-slate-400" id="streakSubtitle">День 1 з 7 • +25 ⭐</p>
+            </div>
+            <button id="claimStreakBtn" class="btn-amber px-3.5 py-2 rounded-xl text-slate-950 font-black text-xs">Забрати</button>
+          </div>
+          <div id="streakDaysGrid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <!-- Promo Codes -->
+        <div class="bento-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="text-3xl">🎟️</div>
+            <div>
+              <h3 class="text-sm font-black text-white">Промокоди</h3>
+              <p class="text-[11px] text-slate-400">Демо: <span class="font-mono text-amber-300">SP1NUP</span>, <span class="font-mono text-amber-300">STAR2026</span>, <span class="font-mono text-amber-300">NFTFREE</span></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="promoInput" type="text" placeholder="Введіть промокод" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-black/45 border border-white/15 text-xs font-mono font-bold text-white uppercase outline-none focus:border-indigo-400" />
+            <button id="applyPromoBtn" class="btn-amber px-4 py-2.5 rounded-2xl text-xs font-black text-slate-950">Застосувати</button>
+          </div>
+        </div>
+
+        <!-- Support Footer -->
+        <div class="text-center text-[11px] text-slate-400 pt-1">
+          <button onclick="openSupportModal()" class="text-emerald-300 font-bold hover:underline">🛟 Підтримка в Telegram-боті</button>
+        </div>
+      </section>
+
+      <!-- TAB 5: ПРОФІЛЬ -->
+      <section id="tab-profile" class="tab-content hidden space-y-4">
+        <div class="bento-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center gap-3.5">
+            <div id="userAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-2xl font-black text-white overflow-hidden shrink-0">S</div>
+            <div class="flex-1 min-w-0">
+              <h2 id="userName" class="text-base font-black text-white truncate">Гравець Sp1nUp</h2>
+              <p id="userHandle" class="text-xs font-mono text-indigo-300 truncate">@sp1nUp_user</p>
+              <p id="userTgId" class="text-[10px] font-mono text-slate-400">ID: 123456789</p>
+            </div>
+            <span id="profileModeBadge" class="text-[9px] font-mono font-bold px-2 py-1 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/35">DEMO</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openDepositModal()" class="btn-indigo py-2.5 rounded-xl text-xs font-black text-white">Поповнити ⭐</button>
+            <button onclick="openSupportModal()" class="py-2.5 rounded-xl bg-white/[0.07] border border-white/10 text-xs font-black text-emerald-300">Підтримка 💬</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bento-card rounded-2xl p-3 border-amber-400/30">
+            <div class="text-[10px] text-slate-400">Оборот</div>
+            <div class="text-lg font-black font-mono text-amber-300 mt-0.5"><span id="statTurnover">0</span> ⭐</div>
+          </div>
+          <div class="bento-card rounded-2xl p-3">
+            <div class="text-[10px] text-slate-400">Відкрито кейсів</div>
+            <div class="text-lg font-black font-mono text-emerald-300 mt-0.5" id="statCasesOpened">0</div>
+          </div>
+          <div class="bento-card rounded-2xl p-3">
+            <div class="text-[10px] text-slate-400">Запрошено друзів</div>
+            <div class="text-lg font-black font-mono text-indigo-300 mt-0.5" id="statRefCount">0</div>
+          </div>
+          <div class="bento-card rounded-2xl p-3">
+            <div class="text-[10px] text-slate-400">З рефералів</div>
+            <div class="text-lg font-black font-mono text-purple-300 mt-0.5"><span id="statRefEarned">0</span> ⭐</div>
+          </div>
+        </div>
+
+        <div id="pendingNftSection" class="hidden space-y-2">
+          <h3 class="text-sm font-black text-amber-300 px-1">Очікують розблокування (5 друзів)</h3>
+          <div id="pendingNftList" class="space-y-2"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-black text-white">Інвентар (<span id="invCount">0</span>)</h3>
+            <button id="sellAllBtn" class="text-xs font-bold text-rose-400 disabled:opacity-40">Продати все</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-inv-filter="all" class="inv-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-500/35 text-white border border-indigo-400/50">Усі</button>
+            <button data-inv-filter="NFT" class="inv-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10">NFT</button>
+            <button data-inv-filter="GIFT" class="inv-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10">Подарки</button>
+          </div>
+          <div id="inventoryGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-black text-white">Історія транзакцій</h3>
+            <span class="text-[10px] font-mono text-slate-400" id="txCount">0</span>
+          </div>
+          <div id="historyList" class="space-y-2"></div>
+        </div>
+
+        <details class="bento-card rounded-3xl p-4 border-emerald-400/25">
+          <summary class="text-xs font-black text-emerald-300 cursor-pointer list-none flex items-center justify-between">
+            <span>⚙️ LIVE XTR / DEMO та API бекенду</span>
+            <span>▾</span>
+          </summary>
+          <div class="mt-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-slate-300">Режим оплати:</span>
+              <button id="toggleLiveModeBtn" class="px-3 py-1 rounded-xl text-[10px] font-black border bg-amber-400/20 text-amber-300 border-amber-400/40">DEMO</button>
+            </div>
+            <input id="apiUrlInput" type="url" placeholder="https://your-server.onrender.com" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs font-mono text-white outline-none focus:border-emerald-400" />
+            <div class="grid grid-cols-2 gap-2">
+              <button id="saveApiBtn" class="py-2 rounded-xl bg-white/10 text-xs font-bold text-white">Зберегти URL</button>
+              <button id="testApiBtn" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-bold text-emerald-200">Перевірити зв'язок</button>
+            </div>
+            <p id="apiStatusText" class="text-[10px] text-slate-400">Статус: використовується DEMO-режим.</p>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <!-- BOTTOM DOCK (5 tabs + raised center Upgrade button) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] z-40 glass-bar border-t border-white/[0.08] px-2 pt-2 pb-[calc(10px+env(safe-area-inset-bottom,0px))] grid grid-cols-5 items-end">
+      <button data-tab="games" class="nav-btn active flex flex-col items-center gap-1 text-indigo-300">
+        <span class="text-lg leading-none">📦</span>
+        <span class="text-[10px] font-bold">Кейси</span>
+      </button>
+      <button data-tab="catalog" class="nav-btn flex flex-col items-center gap-1 text-slate-400">
+        <span class="text-lg leading-none">💎</span>
+        <span class="text-[10px] font-bold">NFT</span>
+      </button>
+      <div class="flex flex-col items-center -mt-6">
+        <button data-tab="upgrade" class="nav-btn center-dock-btn w-14 h-14 rounded-full flex items-center justify-center text-2xl">⚡</button>
+        <span class="text-[10px] font-black text-amber-300 mt-1">Апгрейд</span>
+      </div>
+      <button data-tab="bonuses" class="nav-btn flex flex-col items-center gap-1 text-slate-400">
+        <span class="text-lg leading-none">🎁</span>
+        <span class="text-[10px] font-bold">Бонуси</span>
+      </button>
+      <button data-tab="profile" class="nav-btn flex flex-col items-center gap-1 text-slate-400">
+        <span class="text-lg leading-none">👛</span>
+        <span class="text-[10px] font-bold">Профіль</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODALS (Subscription Gate, Support, Case Roulette, Win, Deposit, Withdraw, Select) -->
+  <div id="subGateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="bento-card rounded-3xl w-full max-w-[380px] p-5 space-y-4 animate-fade-up border-emerald-400/35 text-center">
+      <div class="text-5xl">🎁</div>
+      <div>
+        <h3 class="text-lg font-black text-white">Підпишись на канали</h3>
+        <p class="text-xs text-slate-300 mt-1">Для <b>Щоденного кейсу (0 ⭐)</b> потрібна підписка на обидва канали:</p>
+      </div>
+      <div class="space-y-2 text-left">
+        <a href="https://t.me/sp1nUPLIVE" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-3 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 text-xs font-bold text-white">
+          <span>1. @sp1nUPLIVE</span><span id="subStatusLive" class="text-indigo-200">Відкрити ›</span>
+        </a>
+        <a href="https://t.me/sp1nupNEWS" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-bold text-white">
+          <span>2. @sp1nupNEWS</span><span id="subStatusNews" class="text-emerald-200">Відкрити ›</span>
+        </a>
+      </div>
+      <button id="verifyBothSubsBtn" class="btn-amber w-full py-3 rounded-2xl text-xs font-black text-slate-950">Перевірити підписку</button>
+      <button onclick="document.getElementById('subGateModal').classList.replace('flex','hidden')" class="text-xs text-slate-400">Закрити</button>
+    </div>
+  </div>
+
+  <div id="supportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="bento-card rounded-3xl w-full max-w-[360px] p-5 space-y-4 animate-fade-up border-indigo-400/35 text-center">
+      <div class="text-5xl">🛟</div>
+      <div>
+        <h3 class="text-lg font-black text-white">Підтримка Sp1nUp</h3>
+        <p class="text-xs text-slate-300 mt-1">Напиши у бот підтримки (за потреби онови `SUPPORT_BOT_HANDLE` у коді):</p>
+        <div id="supportHandleText" class="mt-2 inline-block px-3 py-1 rounded-xl bg-white/10 font-mono text-xs text-emerald-300">@sp1nUp_support_bot</div>
+      </div>
+      <a id="supportBotLink" href="https://t.me/sp1nUp_support_bot" target="_blank" rel="noopener" class="btn-indigo block w-full py-3 rounded-2xl text-xs font-black text-white">Написати в бот</a>
+      <button onclick="document.getElementById('supportModal').classList.replace('flex','hidden')" class="text-xs text-slate-400">Закрити</button>
+    </div>
+  </div>
+
+  <div id="caseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3">
+    <div class="bento-card rounded-3xl w-full max-w-[430px] max-h-[92dvh] overflow-y-auto no-scrollbar animate-fade-up">
+      <div class="sticky top-0 glass-bar px-4 py-3 flex items-center justify-between border-b border-white/10 z-20">
+        <div>
+          <h3 id="caseModalTitle" class="text-base font-black text-white">Кейс</h3>
+          <p id="caseModalPrice" class="text-xs text-amber-300 font-bold">50 ⭐</p>
+        </div>
+        <button id="closeCaseModal" class="w-8 h-8 rounded-xl bg-white/10 text-slate-300">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div class="relative rounded-2xl bg-[#05060c] border border-white/15 overflow-hidden py-4">
+          <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[3px] bg-gradient-to-b from-amber-300 via-emerald-400 to-indigo-400 z-20"></div>
+          <div id="rouletteStrip" class="flex items-center gap-2.5 px-4 will-change-transform"></div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <label class="flex items-center gap-2 px-3 py-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer shrink-0">
+            <input id="fastSpinToggle" type="checkbox" class="accent-indigo-500 w-4 h-4" />
+            <span class="text-xs font-bold text-slate-200">Швидко</span>
+          </label>
+          <button id="spinCaseBtn" class="btn-indigo flex-1 py-3 rounded-2xl text-sm font-black text-white">Крутити кейс</button>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Вміст та шанси</h4>
+          <div id="caseDropsList" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="winModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/88 backdrop-blur-md p-4">
+    <div class="bento-card rounded-3xl w-full max-w-[370px] p-5 text-center space-y-4 animate-fade-up">
+      <div id="winTitleLabel" class="text-xs uppercase tracking-widest text-emerald-400 font-black">Вітаємо з дропом!</div>
+      <div id="winItemCard" class="mx-auto w-40 h-40 rounded-3xl border-2 flex flex-col items-center justify-center bg-[#0c1020] p-3 relative">
+        <span id="winItemType" class="absolute top-2 left-2 text-[9px] font-bold px-1.5 py-0.5 rounded-md">NFT</span>
+        <span id="winItemSerial" class="absolute top-2 right-2 text-[9px] font-mono text-slate-300">#0482</span>
+        <div id="winItemEmoji" class="text-5xl my-2">🎁</div>
+        <div id="winItemBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full">Rare</div>
+      </div>
+      <div>
+        <h3 id="winItemName" class="text-lg font-black text-white">Plush Pepe</h3>
+        <p id="winItemValue" class="text-sm font-bold text-amber-300 mt-0.5">250 ⭐</p>
+      </div>
+      <div id="winActionsNormal" class="grid grid-cols-2 gap-2">
+        <button id="sellWinBtn" class="py-2.5 rounded-2xl bg-white/10 border border-white/15 text-xs font-bold text-white">Продати</button>
+        <button id="keepWinBtn" class="btn-indigo py-2.5 rounded-2xl text-xs font-bold text-white">В інвентар</button>
+      </div>
+      <div id="winActionsPending" class="hidden space-y-2">
+        <p class="text-[11px] text-amber-200 bg-amber-400/15 border border-amber-400/35 rounded-xl p-2">Запросіть <b>5 друзів</b> щоб забрати цей NFT в інвентар!</p>
+        <button id="goInviteFromWinBtn" class="btn-amber w-full py-3 rounded-2xl text-xs font-black text-slate-950">Запросити 5 друзів щоб забрати</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="depositModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3">
+    <div class="bento-card rounded-3xl w-full max-w-[390px] p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-black text-white">Поповнення ⭐</h3>
+          <p class="text-[11px] text-slate-400" id="depositModeHint">Режим: DEMO</p>
+        </div>
+        <button id="closeDepositModal" class="w-8 h-8 rounded-xl bg-white/10 text-slate-300">✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button data-preset="50" class="dep-preset p-2.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-black">50 ⭐</button>
+        <button data-preset="100" class="dep-preset p-2.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-black">100 ⭐</button>
+        <button data-preset="250" class="dep-preset p-2.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-black">250 ⭐</button>
+        <button data-preset="500" class="dep-preset p-2.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-black">500 ⭐<div class="text-[9px] text-emerald-400">+5%</div></button>
+        <button data-preset="1000" class="dep-preset p-2.5 rounded-xl bg-white/[0.06] border border-amber-400/50 text-xs font-black text-amber-300">1000 ⭐<div class="text-[9px] text-emerald-400">+10%</div></button>
+        <button data-preset="2500" class="dep-preset p-2.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-black">2500 ⭐<div class="text-[9px] text-emerald-400">+10%</div></button>
+      </div>
+      <input id="customDepositInput" type="number" min="10" max="100000" value="500" class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm font-mono font-bold text-white outline-none focus:border-indigo-400" />
+      <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-3 text-xs space-y-1">
+        <div class="flex justify-between text-slate-300"><span>До сплати:</span><span id="depPaySummary" class="font-bold text-white">500 ⭐</span></div>
+        <div class="flex justify-between text-emerald-400"><span>Бонус:</span><span id="depBonusSummary" class="font-bold">+25 ⭐ (+5%)</span></div>
+        <div class="flex justify-between border-t border-white/10 pt-1 text-amber-300 font-black"><span>Буде зараховано:</span><span id="depTotalSummary">525 ⭐</span></div>
+      </div>
+      <button id="confirmDepositBtn" class="btn-indigo w-full py-3.5 rounded-2xl text-white font-black text-sm">Оплатити 500 ⭐</button>
+    </div>
+  </div>
+
+  <div id="withdrawModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3">
+    <div class="bento-card rounded-3xl w-full max-w-[390px] p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">Вивід NFT / Подарка</h3>
+        <button id="closeWithdrawModal" class="w-8 h-8 rounded-xl bg-white/10 text-slate-300">✕</button>
+      </div>
+      <div id="withdrawItemPreview" class="rounded-2xl bg-white/[0.06] border border-white/10 p-3 flex items-center gap-3"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button data-wd-tab="tg" class="wd-tab-btn py-2 rounded-xl text-xs font-bold bg-indigo-500/35 text-white border border-indigo-400/50">На Telegram</button>
+        <button data-wd-tab="ton" class="wd-tab-btn py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10">На TON-гаманець</button>
+      </div>
+      <input id="wdAddressInput" type="text" placeholder="@username" class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm font-mono text-white outline-none focus:border-emerald-400" />
+      <button id="confirmWithdrawBtn" class="btn-indigo w-full py-3.5 rounded-2xl text-white font-black text-sm">Підтвердити вивід</button>
+    </div>
+  </div>
+
+  <div id="selectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3">
+    <div class="bento-card rounded-3xl w-full max-w-[410px] max-h-[82dvh] flex flex-col animate-fade-up">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+        <h3 id="selectModalTitle" class="text-sm font-black text-white">Вибір NFT</h3>
+        <button id="closeSelectModal" class="w-8 h-8 rounded-xl bg-white/10 text-slate-300">✕</button>
+      </div>
+      <div id="selectModalBody" class="p-4 overflow-y-auto no-scrollbar space-y-2.5"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-2xl glass-bar border border-indigo-400/50 text-xs font-bold text-white shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
+
+  <script>
+    // =========================================================
+    // CONFIG & FRAGMENT NFT CATALOG (Late Dec 2026 Floor Prices)
+    // =========================================================
+    const SUPPORT_BOT_HANDLE = '@sp1nUp_support_bot';
+    const STARS_PER_TON = 180; // Approx. Stars equivalent for display in UI
+
+    const RARITY_LABELS = {
+      common: 'Common', uncommon: 'Uncommon', rare: 'Rare',
+      epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic',
+    };
+
+    const RAW_FRAGMENT_NFT = [
+      ['intelligence_cups', 'Intelligence Cups', '☕', 3499, 'mythic', 'NFT'],
+      ['algorithm_cups', 'Algorithm Cups', '🧮', 3000, 'mythic', 'NFT'],
+      ['heart_lockets', 'Heart Lockets', '🫀', 1778, 'mythic', 'NFT'],
+      ['resistance_dogs', 'Resistance Dogs', '🐕', 710, 'legendary', 'NFT'],
+      ['durovs_glasses', "Durov's Glasses", '🕶️', 300, 'legendary', 'NFT'],
+      ['heroic_helmets', 'Heroic Helmets', '🪖', 264, 'legendary', 'NFT'],
+      ['westside_signs', 'Westside Signs', '✌️', 222, 'epic', 'NFT'],
+      ['loot_bags', 'Loot Bags', '🎒', 214, 'epic', 'NFT'],
+      ['astral_shards', 'Astral Shards', '💠', 197, 'epic', 'NFT'],
+      ['hoarse_horses', 'Hoarse Horses', '🐎', 197, 'epic', 'NFT'],
+      ['nail_bracelets', 'Nail Bracelets', '📿', 190, 'epic', 'NFT'],
+      ['mighty_arms', 'Mighty Arms', '💪', 189, 'epic', 'NFT'],
+      ['ion_gems', 'Ion Gems', '🔷', 138, 'epic', 'NFT'],
+      ['artisan_bricks', 'Artisan Bricks', '🧱', 133, 'rare', 'NFT'],
+      ['low_riders', 'Low Riders', '🚗', 130, 'rare', 'NFT'],
+      ['mini_oscars', 'Mini Oscars', '🏆', 122, 'rare', 'NFT'],
+      ['gem_signets', 'Gem Signets', '💍', 105, 'rare', 'NFT'],
+      ['swiss_watches', 'Swiss Watches', '⌚', 100, 'rare', 'NFT'],
+      ['voodoo_dolls', 'Voodoo Dolls', '🪆', 98, 'rare', 'NFT'],
+      ['genie_lamps', 'Genie Lamps', '🪔', 75, 'rare', 'NFT'],
+      ['neko_helmets', 'Neko Helmets', '🐱', 67, 'rare', 'NFT'],
+      ['bonded_rings', 'Bonded Rings', '💞', 67, 'rare', 'NFT'],
+      ['diamond_rings', 'Diamond Rings', '💎', 65, 'rare', 'NFT'],
+      ['rare_birds', 'Rare Birds', '🦜', 50, 'uncommon', 'NFT'],
+      ['toy_bears', 'Toy Bears', '🧸', 50, 'uncommon', 'GIFT'],
+      ['electric_skulls', 'Electric Skulls', '💀', 49, 'uncommon', 'NFT'],
+      ['khabib_papakhas', "Khabib's Papakhas", '🎩', 48, 'uncommon', 'NFT'],
+      ['sky_stilettos', 'Sky Stilettos', '👠', 48, 'uncommon', 'NFT'],
+      ['bling_binkies', 'Bling Binkies', '🍼', 44, 'uncommon', 'NFT'],
+      ['cupid_charms', 'Cupid Charms', '💘', 39, 'uncommon', 'GIFT'],
+      ['ufc_strikes', 'UFC Strikes', '🥊', 33, 'uncommon', 'NFT'],
+      ['love_potions', 'Love Potions', '🧪', 28, 'uncommon', 'GIFT'],
+      ['sleigh_bells', 'Sleigh Bells', '🔔', 28, 'uncommon', 'GIFT'],
+      ['snoop_cigars', 'Snoop Cigars', '🚬', 28, 'uncommon', 'NFT'],
+      ['crystal_balls', 'Crystal Balls', '🔮', 25, 'uncommon', 'NFT'],
+      ['valentine_boxes', 'Valentine Boxes', '💝', 24, 'common', 'GIFT'],
+      ['record_players', 'Record Players', '💿', 22, 'common', 'NFT'],
+      ['love_candles', 'Love Candles', '🕯️', 21, 'common', 'GIFT'],
+      ['flying_brooms', 'Flying Brooms', '🧹', 20, 'common', 'NFT'],
+      ['mad_pumpkins', 'Mad Pumpkins', '🎃', 20, 'common', 'NFT'],
+      ['sakura_flowers', 'Sakura Flowers', '🌸', 20, 'common', 'GIFT'],
+      ['lucky_lockets', 'Lucky Lockets', '🧿', 20, 'common', 'NFT'],
+      ['top_hats', 'Top Hats', '🎩', 19, 'common', 'NFT'],
+      ['hanging_stars', 'Hanging Stars', '🌟', 18, 'common', 'GIFT'],
+      ['bunny_muffins', 'Bunny Muffins', '🧁', 17, 'common', 'GIFT'],
+      ['myth_masks', 'Myth Masks', '🎭', 17, 'common', 'NFT'],
+      ['snow_globes', 'Snow Globes', '❄️', 15, 'common', 'GIFT'],
+      ['light_swords', 'Light Swords', '⚔️', 13, 'common', 'NFT'],
+      ['lush_bouquets', 'Lush Bouquets', '💐', 13, 'common', 'GIFT'],
+      ['moon_pendants', 'Moon Pendants', '🌙', 13, 'common', 'NFT'],
+      ['snoop_doggs', 'Snoop Doggs', '🐶', 12, 'common', 'NFT'],
+      ['input_keys', 'Input Keys', '🗝️', 11, 'common', 'NFT'],
+      ['clover_pins', 'Clover Pins', '🍀', 10, 'common', 'GIFT'],
+      ['plush_pepe', 'Plush Pepe', '🐸', 1200, 'mythic', 'NFT'],
+    ];
+
+    const ITEM_POOL = RAW_FRAGMENT_NFT.map(([id, name, emoji, floorTon, rarity, type]) => ({
+      id, name, emoji, floorTon, rarity, type,
+      value: Math.max(25, Math.round(floorTon * 4)), // balanced Stars case/upgrade value
+      approxStars: Math.round(floorTon * STARS_PER_TON),
+    }));
+
+    const CASES = [
+      { id: 'daily_free', name: 'Щоденний кейс', badge: '24Г', cat: 'free', price: 0, emoji: '🎁', items: ['clover_pins', 'input_keys', 'snow_globes', 'bunny_muffins', 'hanging_stars'] },
+      { id: 'free_nft', name: 'Безкошт. NFT Кейс', badge: '5 ДРУЗІВ', cat: 'free', price: 0, isFreeNft: true, emoji: '🐸', items: ['snoop_doggs', 'light_swords', 'myth_masks', 'plush_pepe', 'durovs_glasses'] },
+      { id: 'starter', name: 'Стартовий', badge: 'START', cat: 'gifts', price: 50, emoji: '📦', items: ['clover_pins', 'input_keys', 'lush_bouquets', 'moon_pendants', 'snow_globes'] },
+      { id: 'gifts_box', name: 'Подарки TG', badge: 'GIFTS', cat: 'gifts', price: 140, emoji: '💝', items: ['valentine_boxes', 'love_candles', 'sakura_flowers', 'sleigh_bells', 'love_potions', 'cupid_charms'] },
+      { id: 'neon_keys', name: 'Keys & Signs', badge: 'ХІТ', cat: 'nft', price: 220, emoji: '🗝️', items: ['input_keys', 'record_players', 'flying_brooms', 'westside_signs', 'loot_bags'] },
+      { id: 'rings_vault', name: 'Rings Vault', badge: 'RINGS', cat: 'nft', price: 360, emoji: '💍', items: ['diamond_rings', 'bonded_rings', 'gem_signets', 'nail_bracelets', 'swiss_watches'] },
+      { id: 'winter_drop', name: 'Winter Drop', badge: 'SEASON', cat: 'gifts', price: 280, emoji: '❄️', items: ['snow_globes', 'sleigh_bells', 'bunny_muffins', 'hanging_stars', 'crystal_balls'] },
+      { id: 'street_nft', name: 'Street & Snoop', badge: 'DROP', cat: 'nft', price: 450, emoji: '🕶️', items: ['snoop_doggs', 'snoop_cigars', 'low_riders', 'ufc_strikes', 'khabib_papakhas', 'durovs_glasses'] },
+      { id: 'gems_lab', name: 'Gems & Shards', badge: 'RARE', cat: 'nft', price: 620, emoji: '💠', items: ['ion_gems', 'astral_shards', 'artisan_bricks', 'mini_oscars', 'voodoo_dolls'] },
+      { id: 'helmets', name: 'Helmets Armory', badge: 'ARMOR', cat: 'premium', price: 850, emoji: '🪖', items: ['neko_helmets', 'electric_skulls', 'mighty_arms', 'heroic_helmets', 'resistance_dogs'] },
+      { id: 'pepe_hunt', name: 'Pepe & Dogs', badge: 'ЛІМІТКА', cat: 'premium', price: 1200, emoji: '🐸', items: ['rare_birds', 'toy_bears', 'resistance_dogs', 'plush_pepe', 'heart_lockets'] },
+      { id: 'mythic_cups', name: 'Cups Mythic', badge: 'MYTHIC', cat: 'premium', price: 2400, emoji: '☕', items: ['swiss_watches', 'durovs_glasses', 'heart_lockets', 'algorithm_cups', 'intelligence_cups'] },
+      { id: 'ton_whale', name: 'TON Whale', badge: 'WHALE', cat: 'premium', price: 3800, emoji: '🐋', items: ['heroic_helmets', 'resistance_dogs', 'heart_lockets', 'algorithm_cups', 'intelligence_cups'] },
+      { id: 'sp1nup_elite', name: 'Sp1nUp Elite', badge: 'VIP', cat: 'premium', price: 5500, emoji: '👑', items: ['durovs_glasses', 'resistance_dogs', 'algorithm_cups', 'intelligence_cups'] },
+    ];
+
+    const PROMO_CODES = { SP1NUP: 50, STAR2026: 100, NFTFREE: 25 };
+    const STREAK_REWARDS = [25, 40, 60, 85, 110, 150, 250];
+
+    // ... existing code ...
+    const STORAGE_KEY = 'sp1nup_obsidian_v5';
+    const DEFAULT_STATE = {
+      balance: 1000,
+      turnover: 0,
+      casesOpened: 0,
+      referralsCount: 0,
+      referralEarned: 0,
+      subscribedChannels: { live: false, news: false },
+      lastFreeCaseAt: 0,
+      streakDay: 0,
+      lastStreakAt: 0,
+      soundEnabled: true,
+      fastMode: false,
+      liveMode: false,
+      apiUrl: '',
+      priceUnit: 'TON', // 'TON' or 'STARS'
+      usedPromos: [],
+      pendingNft: [],
+      inventory: [
+        { uid: 'init_1', itemId: 'input_keys', serial: '0412' },
+        { uid: 'init_2', itemId: 'diamond_rings', serial: '0891' },
+      ],
+      transactions: [
+        { id: 'SP-100001', kind: 'deposit', title: 'Вітальний бонус ⭐', amount: '+1 000 ⭐', status: 'Зараховано', time: 'Щойно' },
+      ],
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch (e) { return structuredClone(DEFAULT_STATE); }
+    }
+    const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
+
+    let state = loadState();
+    let caseFilter = 'all', invFilter = 'all', rarityFilter = 'all', searchQuery = '';
+    let currentCase = null, isSpinningCase = false, lastWonEntry = null;
+    let upgradeStake = null, upgradeTarget = null, wheelRotation = 0, isSpinningUpgrade = false;
+    let wdTab = 'tg', wdSelectedUid = null;
+
+    const tg = window.Telegram?.WebApp || null;
+    if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#080a14'); tg.setBackgroundColor('#06070d'); } catch (e) {} }
+
+    const getItem = (id) => ITEM_POOL.find((i) => i.id === id) || ITEM_POOL[0];
+    const fmt = (n) => Number(n).toLocaleString('uk-UA');
+    const fmtFloor = (item) => state.priceUnit === 'TON'
+      ? `${fmt(item.floorTon)} TON`
+      : `~${fmt(item.approxStars)} ⭐`;
+
+    function renderFragmentTicker() {
+      const top = [...ITEM_POOL].sort((a, b) => b.floorTon - a.floorTon).slice(0, 14);
+      const html = top.map((it) => `
+        <div class="bento-card rounded-2xl px-2.5 py-1.5 flex items-center gap-2 shrink-0">
+          <span class="text-lg">${it.emoji}</span>
+          <div class="leading-tight">
+            <div class="text-[10px] font-bold text-slate-200 whitespace-nowrap">${it.name}</div>
+            <div class="text-[10px] font-mono text-emerald-400 font-bold">${fmt(it.floorTon)} TON</div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('fragmentTicker').innerHTML = html + html;
+    }
+
+    function renderCatalog() {
+      const filtered = ITEM_POOL.filter((it) => {
+        const matchRarity = rarityFilter === 'all' || it.rarity === rarityFilter;
+        const matchSearch = !searchQuery || it.name.toLowerCase().includes(searchQuery) || it.id.includes(searchQuery);
+        return matchRarity && matchSearch;
+      });
+      document.getElementById('togglePriceUnitBtn').textContent = state.priceUnit === 'TON' ? 'TON / ⭐' : '⭐ / TON';
+      document.getElementById('catalogStatsBar').textContent = `Показано: ${filtered.length} з ${ITEM_POOL.length} колекцій`;
+      document.getElementById('catalogGrid').innerHTML = filtered.map((it) => `
+        <div class="bento-card rounded-2xl p-3 border rarity-${it.rarity} flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[8px] font-bold px-1.5 py-0.5 rounded-md ${it.type === 'NFT' ? 'type-nft' : 'type-gift'}">${it.type}</span>
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full badge-${it.rarity}">${RARITY_LABELS[it.rarity]}</span>
+          </div>
+          <div class="text-center my-0.5">
+            <div class="text-4xl">${it.emoji}</div>
+            <div class="text-xs font-black text-white truncate mt-1">${it.name}</div>
+            <div class="text-[11px] font-mono font-bold text-emerald-300 mt-0.5">${fmtFloor(it)}</div>
+          </div>
+          <button data-target-id="${it.id}" class="cat-upgrade-btn w-full py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/35 text-[10px] font-bold text-indigo-200">
+            В апгрейд ⌃
+          </button>
+        </div>
+      `).join('');
+      document.querySelectorAll('.cat-upgrade-btn').forEach((btn) => btn.addEventListener('click', () => {
+        upgradeTarget = getItem(btn.dataset.targetId);
+        switchTab('upgrade');
+        updateUpgradeUI();
+      }));
+    }
+
+    document.getElementById('togglePriceUnitBtn').addEventListener('click', () => {
+      state.priceUnit = state.priceUnit === 'TON' ? 'STARS' : 'TON';
+      saveState(); renderCatalog();
+    });
+    document.getElementById('nftSearchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderCatalog();
+    });
+    document.querySelectorAll('.rarity-btn').forEach((btn) => btn.addEventListener('click', () => {
+      rarityFilter = btn.dataset.rarity;
+      document.querySelectorAll('.rarity-btn').forEach((b) => b.className = 'rarity-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/5 text-slate-300 border border-white/10');
+      btn.className = 'rarity-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-500 text-white';
+      renderCatalog();
+    }));
+
+    // Sync extra UI hooks
+    const _origSwitchTab = switchTab;
+    switchTab = function(target) {
+      _origSwitchTab(target);
+      if (target === 'catalog') renderCatalog();
+      document.getElementById('homeRefProgress').textContent = `${Math.min(5, state.referralsCount)} / 5 друзів`;
+      document.getElementById('supportHandleText').textContent = SUPPORT_BOT_HANDLE;
+      document.getElementById('supportBotLink').href = `https://t.me/${SUPPORT_BOT_HANDLE.replace(/^@/, '')}`;
+    };
+
+    renderFragmentTicker();
+    renderCatalog();
+    document.getElementById('homeRefProgress').textContent = `${Math.min(5, state.referralsCount)} / 5 друзів`;
+    document.getElementById('supportHandleText').textContent = SUPPORT_BOT_HANDLE;
+    document.getElementById('supportBotLink').href = `https://t.me/${SUPPORT_BOT_HANDLE.replace(/^@/, '')}`;
+<!-- ... existing code ... -->
+</body>
+</html>
