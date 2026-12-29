@@ -260,9 +260,23 @@
     .case-card{background:radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--c) 45%,transparent),#171b3d 70%);border:1px solid var(--c);transition:transform .15s}
     .case-card:active{transform:scale(.96)}
     .box-art{width:100%;height:96px;object-fit:contain;margin-bottom:4px}
+  
+    .nft-art{overflow:hidden;border:2px solid var(--r)}
+    .nft-art svg{display:block}
   </style>
 </head>
 <body class="flex justify-center">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="nft3d" x="-20%" y="-20%" width="140%" height="150%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/>
+      <feSpecularLighting in="b" surfaceScale="6" specularConstant=".9" specularExponent="18" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="42"/></feSpecularLighting>
+      <feComposite in="l" in2="SourceAlpha" operator="in" result="l2"/>
+      <feComposite in="SourceGraphic" in2="l2" operator="arithmetic" k2="1" k3=".8" result="lit"/>
+      <feDropShadow in="lit" dx="0" dy="5" stdDeviation="3" flood-opacity=".5"/>
+    </filter>
+  </svg>
+
   <div class="app-shell w-full max-w-[460px] relative flex flex-col border-x border-white/5 shadow-2xl">
 
     <!-- Floating Starfield & Nebulae -->
@@ -354,6 +368,21 @@
             </div>
             <span class="absolute top-0 right-1 text-base bg-pink-500/80 rounded-lg p-1">📱</span>
             <span class="absolute bottom-0 left-1 text-base bg-emerald-500/80 rounded-lg p-1">💬</span>
+          </div>
+        </div>
+
+        <div class="rounded-3xl p-4 space-y-3 border-2 border-amber-300/70 bg-gradient-to-br from-purple-700 to-indigo-950">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-black text-white">Безкоштовний NFT-кейс</h3>
+              <p class="text-xs text-slate-200">Крути один раз, а приз забери, коли запросиш 5 друзів</p>
+            </div>
+            <span id="homeNftCount" class="text-lg font-black text-amber-300 shrink-0">0 / 5</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-black/50 overflow-hidden"><div id="homeNftBar" class="h-full bg-amber-400" style="width:0%"></div></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openCaseModal('free_nft')" class="btn-gold py-2.5 rounded-xl text-xs font-black text-slate-950">Відкрити кейс</button>
+            <button onclick="switchTab('bonuses')" class="btn-purple py-2.5 rounded-xl text-xs font-black text-white">Запросити друзів</button>
           </div>
         </div>
 
@@ -1067,9 +1096,61 @@
       c.price = c.cat === 'free' ? 0 : Math.ceil(ev / 0.9 / 10) * 10;
     });
 
+
+    const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+    const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+    const L=(d,c,w=6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const R=(x,y,w,h,f,rx=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+    const G='#fcd34d',W='#f8fafc',K='#1e1b4b',Pk='#f472b6',B='#38bdf8',Gr='#4ade80',Rd='#f43f5e',V='#a78bfa',Br='#b45309';
+    const ring=(c)=>L('M50 40a22 22 0 1 0 .1 0',G,9)+P('M36 28l8-12h12l8 12-14 16z',c)+L('M37 28h26',W,2);
+    const ICONS = {
+      lol_pop: L('M50 55V90',W)+C(50,36,24,Pk)+L('M50 36a7 7 0 0 1 7 7 13 13 0 0 1-20-7 19 19 0 0 1 32-6',W,5),
+      pet_snake: L('M25 80q50 8 45-12T35 52q-10-16 15-20t15-12',Gr,12)+C(66,20,10,Gr)+C(69,18,3,K),
+      fresh_socks: P('M35 12h24v42l17 17q6 14-10 18-9 1-28-18-4-4-3-12z',W)+R(35,20,24,7,Rd,0)+R(35,32,24,7,B,0),
+      tama: C(50,50,36,V)+R(30,30,40,32,'#bbf7d0',8)+C(42,45,4,K)+C(58,45,4,K)+C(36,74,5,W)+C(50,77,5,W)+C(64,74,5,W),
+      faith: C(50,54,32,'#1d4ed8')+C(50,54,22,W)+C(50,54,14,B)+C(50,54,7,K)+L('M50 22V8',G),
+      sword: P('M80 10l8 2 2 8-40 42-12-12z',W)+L('M28 50l22 24M36 64L18 82',G,9),
+      santa: P('M18 70Q35 8 82 30L68 36l8 34z',Rd)+R(14,66,68,16,W,8)+C(83,31,9,W),
+      pen: P('M30 70l40-52 14 11-40 52-20 10z',G)+P('M24 91l6-21 14 11z',W)+L('M66 24l14 11',K,4),
+      top_hat: R(30,18,40,52,K)+R(14,68,72,12,K,6)+R(30,54,40,10,Rd,0),
+      broom: L('M78 14L44 58',Br,8)+P('M36 48l20 18-16 24-30-20z',G)+L('M36 50l18 16',Rd,6),
+      skull_flower: C(50,22,15,Pk)+C(78,46,15,Pk)+C(68,78,15,Pk)+C(32,78,15,Pk)+C(22,46,15,Pk)+C(50,52,24,W)+C(42,49,6,K)+C(58,49,6,K)+R(44,62,12,7,K,2),
+      stilettos: P('M14 42q22 30 48 28l24 2v8H58Q42 76 30 64l-6 26h-6z',Rd)+C(30,48,4,G),
+      papakha: P('M20 68Q12 20 50 18t30 50z',W)+C(30,32,9,W)+C(50,22,10,W)+C(70,32,9,W)+R(18,62,64,16,'#cbd5e1',8),
+      genie: P('M22 56h46l20-14-10 22q-12 18-34 16-20-2-22-24z',G)+L('M24 60q-16-4-10-16',G)+C(46,48,9,G)+L('M84 34q-10-10 0-20',V,5),
+      signet: L('M50 42a22 22 0 1 0 .1 0',G,11)+C(50,36,19,G)+P('M50 23l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z',Br),
+      toy_bear: C(28,24,13,Br)+C(72,24,13,Br)+C(50,52,34,'#d97706')+C(50,64,15,'#fde68a')+C(38,45,4,K)+C(62,45,4,K)+C(50,59,5,K),
+      diamond: ring('#a5f3fc'),
+      sharp: P('M22 30q28 14 56 0-2 62-28 62T22 30z',Pk)+L('M50 40v40','#be185d',4)+L('M18 28q32 18 64 0',Rd,9),
+      frog: C(50,62,30,Gr)+C(31,34,14,Gr)+C(69,34,14,Gr)+C(31,33,7,K)+C(69,33,7,K)+L('M36 66q14 12 28 0',K,5)+P('M50 8c-8-9-22 3 0 15 22-12 8-24 0-15z',Rd),
+      watch: R(36,6,28,88,K,8)+C(50,50,31,G)+C(50,50,24,W)+L('M50 34v16l12 8',K,5),
+      gem: ring('#3b82f6'),
+      perfume: R(40,10,20,16,G)+R(44,24,12,12,W,1)+R(22,34,56,56,Pk,16)+R(34,52,32,20,W),
+      glasses: R(8,38,38,28,K,12)+R(54,38,38,28,K,12)+L('M46 46q4-5 8 0M9 42L4 32M91 42l5-10',G,5)+L('M17 47l10-3M63 47l10-3',B,4),
+      helmet: P('M16 66Q16 16 50 16t34 50z',B)+R(12,62,76,14,G,6)+R(44,12,12,52,Rd)+C(30,50,5,W)+C(70,50,5,W),
+      peach: C(38,57,28,'#fb923c')+C(62,57,28,'#fb7185')+L('M50 34q-6 24 0 48','#be123c',3)+P('M50 30q8-24 30-16-8 22-30 16z',Gr),
+      cat: P('M18 48L20 12l22 18h16l22-18 2 36q4 40-32 40T18 48z',K)+C(37,52,9,G)+C(63,52,9,G)+C(37,52,3,K)+C(63,52,3,K)+P('M45 66h10l-5 6z',Pk),
+      cap: P('M18 62Q18 22 52 22t32 40z',K)+P('M18 60h66q14 8 6 16-30-10-72-4z','#334155')+C(52,23,5,G)+P('M42 46l20-8-6 18-5-6z',B),
+      pepe: P('M16 74L10 28l23 20 17-32 17 32 23-20-6 46z',G)+R(16,72,68,14,'#f59e0b')+C(50,59,8,Rd)+C(29,62,5,B)+C(71,62,5,B),
+    };
+    const iconSvg = (id, size = '100%') => {
+      const h = (ITEM_POOL.findIndex((i) => i.id === id) * 47 + 200) % 360;
+      let stars = '';
+      for (let k = 0; k < 10; k++) {
+        const t = k * Math.PI / 5, d = k % 2 ? 44 : 34;
+        stars += `<path transform="translate(${50 + d * Math.cos(t)} ${50 + d * Math.sin(t)})" d="M0-5 1.4-1.4 5 0 1.4 1.4 0 5-1.4 1.4-5 0-1.4-1.4Z" fill="hsl(${h} 100% 88%)" opacity=".4"/>`;
+      }
+      return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">
+        <rect width="100" height="100" fill="hsl(${h} 65% 34%)"/>
+        <circle cx="50" cy="44" r="38" fill="hsl(${h} 85% 62%)" opacity=".55" filter="url(#soft)"/>${stars}
+        <ellipse cx="50" cy="90" rx="24" ry="4" fill="#000" opacity=".35"/>
+        <g transform="translate(13 12) scale(.74)" filter="url(#nft3d)">${ICONS[id]}</g>
+        <path d="M0 0H62L0 62Z" fill="#fff" opacity=".1"/></svg>`;
+    };
+
     const art = (it, cls) => IMAGES[it.id]
       ? `<img src="${IMAGES[it.id]}" alt="${it.name}" class="${cls} object-contain mx-auto">`
-      : `<div class="${cls} nft-art r-${it.rarity} mx-auto"><span>${it.emoji}</span></div>`;
+      : `<div class="${cls} nft-art r-${it.rarity} mx-auto">${iconSvg(it.id)}</div>`;
 
     const boxArt = (c) => IMAGES['case_' + c.id]
       ? `<img src="${IMAGES['case_' + c.id]}" alt="${c.name}" class="box-art">`
@@ -1080,7 +1161,7 @@
           <path d="M50 54 86 38V72L50 90Z" fill="#000" opacity=".28"/>
           <path d="M14 38 50 22 86 38 50 54Z" fill="${c.c1}"/>
           <path d="M14 38 50 54 86 38M50 54V90" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>
-          <text x="50" y="35" font-size="30" text-anchor="middle">${c.emoji}</text>
+          <g transform="translate(29 8) scale(.42)">${ICONS[c.items[c.items.length - 1]]}</g>
         </svg>`;
 
     const PROMO_CODES = { SP1NUP: 50, STAR2026: 100, NFTFREE: 25 };
@@ -1106,6 +1187,7 @@
       liveMode: false,
       apiUrl: '',
       usedPromos: [],
+      freeNftUsed: false,
       pendingNft: [], // Locked NFTs from Free NFT Case until 5 friends invited
       inventory: [
         { uid: 'init_1', itemId: 'toy_bear', serial: '0412' },
@@ -1240,7 +1322,7 @@
       for (let i = 0; i < 12; i++) {
         const it = ITEM_POOL[Math.floor(Math.random() * ITEM_POOL.length)];
         arr.push(`<div class="glass rounded-2xl px-2.5 py-1.5 flex items-center gap-2 shrink-0 border border-white/10">
-          <span class="text-xl">${it.emoji}</span>
+          ${art(it, 'w-8 h-8')}
           <div class="leading-tight">
             <div class="text-[10px] font-bold text-slate-200">${it.name.split(' ')[0]} · ${users[i % users.length]}</div>
             <div class="text-[10px] font-mono text-emerald-400 font-bold">+${fmt(it.value)} ⭐</div>
@@ -1352,6 +1434,9 @@
         if (!bothSubsDone()) { document.getElementById('caseModal').classList.replace('flex', 'hidden'); handleDailyCaseClick(); return; }
         if (!isDailyAvail()) { showToast('Щоденний кейс на перезарядці (24г)!'); return; }
         state.lastFreeCaseAt = Date.now();
+      } else if (currentCase.isFreeNft) {
+        if (state.freeNftUsed) { showToast(state.pendingNft.length ? 'Приз чекає: запроси 5 друзів' : 'Безкоштовний NFT уже отримано'); return; }
+        state.freeNftUsed = true;
       } else if (currentCase.price > 0) {
         if (state.balance < currentCase.price) { showToast('Недостатньо ⭐! Поповніть баланс.'); openDepositModal(); return; }
         state.balance -= currentCase.price;
@@ -1516,6 +1601,8 @@
       document.getElementById('bonusRefActive').textContent = Math.max(0, state.referralsCount);
       document.getElementById('bonusRefEarned').textContent = state.referralEarned;
       const prog = Math.min(5, state.referralsCount);
+      document.getElementById('homeNftCount').textContent = `${prog} / 5`;
+      document.getElementById('homeNftBar').style.width = `${prog * 20}%`;
       document.getElementById('freeNftProgressText').textContent = `${prog} / 5`;
       document.getElementById('freeNftProgressBar').style.width = `${(prog / 5) * 100}%`;
       document.getElementById('bonusPendingNftInfo').textContent = state.pendingNft.length
@@ -1642,7 +1729,7 @@
       document.getElementById('pendingNftList').innerHTML = state.pendingNft.map((p) => {
         const it = getItem(p.itemId);
         return `<div class="glass rounded-2xl p-3 flex items-center justify-between border border-amber-400/40">
-          <div class="flex items-center gap-2.5"><span class="text-2xl">${it.emoji}</span><div><div class="text-xs font-black text-white">${it.name} #${p.serial}</div><div class="text-[10px] text-amber-300">Потрібно друзів: ${state.referralsCount} / 5</div></div></div>
+          <div class="flex items-center gap-2.5">${art(it, 'w-9 h-9')}<div><div class="text-xs font-black text-white">${it.name} #${p.serial}</div><div class="text-[10px] text-amber-300">Потрібно друзів: ${state.referralsCount} / 5</div></div></div>
           <button onclick="switchTab('bonuses')" class="px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-200 text-[10px] font-bold">Запросити</button>
         </div>`;
       }).join('');
@@ -1693,7 +1780,7 @@
     function openWithdrawModal(uid) {
       const entry = state.inventory.find((x) => x.uid === uid); if (!entry) return;
       wdSelectedUid = entry.uid; const it = getItem(entry.itemId);
-      document.getElementById('withdrawItemPreview').innerHTML = `<div class="text-3xl">${it.emoji}</div><div><div class="text-xs font-black text-white">${it.name}</div><div class="text-[10px] font-mono text-slate-400">#${entry.serial} • ${fmt(it.value)} ⭐</div></div>`;
+      document.getElementById('withdrawItemPreview').innerHTML = `${art(it, 'w-12 h-12')}<div><div class="text-xs font-black text-white">${it.name}</div><div class="text-[10px] font-mono text-slate-400">#${entry.serial} • ${fmt(it.value)} ⭐</div></div>`;
       setWdTab('tg'); document.getElementById('withdrawModal').classList.replace('hidden', 'flex');
     }
     function setWdTab(tab) {
