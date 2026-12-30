@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sp1nUp (@sp1nUp) — Кейси, NFT та Telegram Stars</title>
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cosmos: '#0d1025',
+            indigoDeep: '#131635',
+            panel: '#1a1f45',
+            accentPurple: '#7c5cff',
+            accentGold: '#fbbf24',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #070917;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      position: relative;
+      background: linear-gradient(180deg, #0d1025 0%, #131635 45%, #0d1025 100%);
+      min-height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      overflow-x: hidden;
+    }
+
+    /* Cosmic Floating Star Particles */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      max-width: 460px;
+      margin: 0 auto;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star-dot {
+      position: absolute;
+      border-radius: 9999px;
+      background: #ffffff;
+      opacity: 0.45;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite alternate, drift var(--drift, 18s) linear infinite;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.15; transform: scale(0.8); }
+      100% { opacity: 0.85; transform: scale(1.25); }
+    }
+    @keyframes drift {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-28px); }
+    }
+
+    /* Decorative ambient nebulae */
+    .nebula {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.28;
+    }
+    .nebula-1 { width: 240px; height: 240px; background: #6d28d9; top: -60px; left: -50px; }
+    .nebula-2 { width: 220px; height: 220px; background: #2563eb; top: 38%; right: -70px; }
+    .nebula-3 { width: 200px; height: 200px; background: #7c3aed; bottom: 40px; left: 10%; opacity: 0.2; }
+
+    /* Glass surfaces */
+    .glass {
+      background: rgba(23, 28, 63, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 8px 28px rgba(4, 6, 20, 0.4);
+    }
+    .glass-nav {
+      background: rgba(14, 17, 40, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .glass-strong {
+      background: rgba(13, 16, 37, 0.95);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Live drop ticker */
+    @keyframes tickerMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerMove 30s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Rarity borders & badges */
+    .rarity-common { border-color: rgba(148, 163, 184, 0.38); }
+    .rarity-uncommon { border-color: rgba(16, 185, 129, 0.55); box-shadow: inset 0 0 18px rgba(16,185,129,0.12); }
+    .rarity-rare { border-color: rgba(56, 189, 248, 0.6); box-shadow: inset 0 0 20px rgba(56,189,248,0.14); }
+    .rarity-epic { border-color: rgba(168, 85, 247, 0.65); box-shadow: inset 0 0 22px rgba(168,85,247,0.18); }
+    .rarity-legendary { border-color: rgba(250, 204, 21, 0.78); box-shadow: inset 0 0 24px rgba(250,204,21,0.2); }
+    .rarity-mythic { border-color: rgba(244, 63, 94, 0.85); box-shadow: inset 0 0 28px rgba(244,63,94,0.22); }
+
+    .badge-common { background: rgba(148,163,184,0.2); color: #e2e8f0; }
+    .badge-uncommon { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+    .badge-rare { background: rgba(56,189,248,0.22); color: #7dd3fc; }
+    .badge-epic { background: rgba(168,85,247,0.25); color: #d8b4fe; }
+    .badge-legendary { background: rgba(250,204,21,0.22); color: #fde047; }
+    .badge-mythic { background: linear-gradient(90deg, rgba(244,63,94,0.35), rgba(168,85,247,0.35)); color: #fda4af; }
+
+    .type-nft { background: rgba(139, 92, 246, 0.28); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.5); }
+    .type-gift { background: rgba(6, 182, 212, 0.24); color: #a5f3fc; border: 1px solid rgba(34, 211, 238, 0.45); }
+
+    /* Buttons */
+    .btn-purple {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+      box-shadow: 0 4px 18px rgba(124, 92, 255, 0.45);
+      transition: transform 0.14s ease, opacity 0.2s ease;
+    }
+    .btn-purple:active:not(:disabled) { transform: scale(0.95); }
+    .btn-purple:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+      transition: transform 0.14s ease;
+    }
+    .btn-gold:active:not(:disabled) { transform: scale(0.95); }
+
+    /* Raised glowing center nav button (MoonUp style) */
+    .center-upgrade-btn {
+      background: radial-gradient(circle at 30% 25%, #8b5cf6, #4338ca 65%, #1e1b4b 100%);
+      border: 2.5px solid #a78bfa;
+      box-shadow: 0 0 22px rgba(139, 92, 246, 0.65), 0 6px 18px rgba(0, 0, 0, 0.55);
+      transition: transform 0.15s ease;
+    }
+    .center-upgrade-btn:active { transform: scale(0.92) translateY(1px); }
+
+    /* Shimmer sweep */
+    .shimmer-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.16), transparent);
+      transform: skewX(-20deg);
+      animation: shimmerSweep 4s infinite;
+      pointer-events: none;
+    }
+    @keyframes shimmerSweep {
+      0% { left: -130%; }
+      45%, 100% { left: 190%; }
+    }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .live-dot { animation: softPulse 1.3s infinite; }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake-loss { animation: shakeX 0.42s ease-in-out; }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      width: 8px;
+      height: 13px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall 2.2s ease-out forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up { animation: fadeUp 0.22s ease-out; }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    .spinner-ring { animation: spinSlow 0.85s linear infinite; }
+
+    /* Custom range slider for upgrade balance */
+    input[type="range"].cosmic-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].cosmic-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      border: 2.5px solid #e0e7ff;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.7);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="flex justify-center">
+  <div class="app-shell w-full max-w-[460px] relative flex flex-col border-x border-white/5 shadow-2xl">
+
+    <!-- Floating Starfield & Nebulae -->
+    <div class="starfield" id="starfield"></div>
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+
+    <!-- STICKY TOP HEADER (MoonUp/RubUP style) -->
+    <header class="sticky top-0 z-40 glass-strong px-3 py-2.5 flex items-center justify-between border-b border-white/10">
+      <button onclick="switchTab('games')" class="flex items-center gap-2 text-left">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 via-purple-600 to-amber-400 flex items-center justify-center shadow-lg shadow-purple-500/40 relative">
+          <span class="text-sm leading-none">🌙</span>
+          <span class="text-[9px] absolute -top-0.5 -right-0.5 text-amber-300 font-black">▲</span>
+        </div>
+        <span class="text-lg font-black tracking-tight">
+          <span class="text-white">Sp1n</span><span class="text-amber-400">Up</span>
+        </span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- Balance Pill -->
+        <button id="headerBalanceBtn" class="flex items-center gap-1.5 bg-[#1b2048] border border-white/15 rounded-full px-3 py-1.5 shadow-inner active:scale-95 transition">
+          <span class="text-amber-400 text-xs">⭐</span>
+          <span id="headerStars" class="text-xs font-black font-mono text-white">1 000</span>
+        </button>
+
+        <!-- Purple Deposit Button -->
+        <button id="openDepositBtn" class="btn-purple rounded-full px-3.5 py-1.5 text-xs font-extrabold text-white whitespace-nowrap">
+          Поповнити
+        </button>
+
+        <!-- Circular Avatar (opens Profile) -->
+        <button id="headerAvatarBtn" class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-cyan-400 border border-white/25 flex items-center justify-center text-xs font-black text-white overflow-hidden shrink-0 active:scale-95 transition">
+          S
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 flex-1 pb-28 px-3.5 pt-3 space-y-4">
+
+      <!-- =========================================================
+           TAB 1: ІГРИ (HOME & CASES)
+           ========================================================= -->
+      <section id="tab-games" class="tab-content space-y-4">
+        <!-- Winter Promo Banner -->
+        <div class="shimmer-card rounded-3xl p-4 bg-gradient-to-br from-indigo-600 via-purple-600 to-violet-700 border border-white/20 shadow-xl relative overflow-hidden">
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-white mb-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 live-dot"></span>
+                Sp1nUp Winter Drop
+              </div>
+              <h2 class="text-xl font-black text-white leading-tight">З Новим роком!</h2>
+              <p class="text-[11px] text-indigo-100 mt-1 max-w-[220px]">На @sp1nUp випав сніг — лови святкові кейси та NFT подарунки!</p>
+            </div>
+            <div class="text-6xl drop-shadow-[0_6px_18px_rgba(255,255,255,0.35)]">🎄</div>
+          </div>
+          <!-- Decorative snow dots -->
+          <span class="absolute top-3 right-20 text-white/40 text-xs">❄</span>
+          <span class="absolute bottom-3 right-12 text-white/30 text-[10px]">✦</span>
+          <span class="absolute top-8 left-1/2 text-white/25 text-xs">❄</span>
+        </div>
+
+        <!-- Horizontal LIVE Drop Ticker -->
+        <div class="flex items-center gap-2">
+          <div class="glass rounded-2xl px-3 py-2.5 flex flex-col items-center justify-center shrink-0 border border-white/15">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot mb-1"></span>
+            <span class="text-[9px] font-black tracking-wider text-white">LIVE</span>
+          </div>
+          <div class="flex-1 overflow-hidden rounded-2xl">
+            <div id="liveTicker" class="ticker-track gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Earn CTA Card (MoonUp style) -->
+        <div class="glass rounded-3xl p-4 bg-gradient-to-r from-[#1a1f4b] via-[#23265d] to-[#1a1d44] border border-purple-400/25 flex items-center justify-between gap-3">
+          <div class="space-y-1.5">
+            <h3 class="text-lg font-black text-white leading-tight">Заробіток</h3>
+            <p class="text-xs text-slate-300">Виконуй завдання,<br/>отримуй <span class="text-amber-400">⭐</span></p>
+            <button onclick="switchTab('earn')" class="btn-gold mt-1 inline-flex items-center gap-1 px-4 py-2 rounded-full text-xs font-black text-slate-950">
+              До завдань <span>›</span>
+            </button>
+          </div>
+          <div class="relative w-24 h-24 flex items-center justify-center shrink-0">
+            <div class="w-20 h-20 rounded-full bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-4xl shadow-[0_0_24px_rgba(251,191,36,0.35)]">
+              ⭐
+            </div>
+            <span class="absolute top-0 right-1 text-base bg-pink-500/80 rounded-lg p-1">📱</span>
+            <span class="absolute bottom-0 left-1 text-base bg-emerald-500/80 rounded-lg p-1">💬</span>
+          </div>
+        </div>
+
+        <!-- Game Modes Grid (RubUP style) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-base font-black text-white">Режими гри</h3>
+            <span class="text-[11px] font-mono text-emerald-400" id="onlineCount">● 2 418 грають</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="document.getElementById('casesSection').scrollIntoView({behavior:'smooth'})" class="rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-fuchsia-600/80 via-indigo-700/80 to-blue-900/90 border border-white/15 h-32 flex flex-col justify-between active:scale-[0.97] transition">
+              <span class="self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-white"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 1 482 грають</span>
+              <div class="absolute right-2 bottom-2 text-5xl opacity-90 drop-shadow-lg">📦</div>
+              <span class="relative z-10 text-base font-black text-white">Кейси</span>
+            </button>
+
+            <button onclick="switchTab('upgrade')" class="rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-amber-600/85 via-red-700/85 to-rose-950/90 border border-white/15 h-32 flex flex-col justify-between active:scale-[0.97] transition">
+              <span class="self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-white"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 894 грають</span>
+              <div class="absolute right-2 bottom-2 text-5xl opacity-90 drop-shadow-lg">⚡</div>
+              <span class="relative z-10 text-base font-black text-white">Апгрейд</span>
+            </button>
+
+            <button onclick="openCaseModal('free_nft')" class="shimmer-card rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-purple-600/90 via-violet-700/90 to-amber-600/75 border border-amber-300/45 h-32 flex flex-col justify-between active:scale-[0.97] transition">
+              <span class="self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> 0 ⭐ • 5 друзів</span>
+              <div class="absolute right-1 bottom-1 text-5xl opacity-90 drop-shadow-lg">🐸</div>
+              <span class="relative z-10 text-sm font-black text-white leading-tight">Безкошт.<br/>NFT</span>
+            </button>
+
+            <button onclick="handleDailyCaseClick()" class="rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-emerald-600/85 via-teal-700/85 to-cyan-950/90 border border-emerald-300/35 h-32 flex flex-col justify-between active:scale-[0.97] transition">
+              <span class="self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> 24г • 2 канали</span>
+              <div class="absolute right-2 bottom-2 text-5xl opacity-90 drop-shadow-lg">🎁</div>
+              <span class="relative z-10 text-sm font-black text-white leading-tight">Щоденний<br/>бокс</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Available Cases Section (14 Cases) -->
+        <div id="casesSection" class="space-y-3 pt-1">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-base font-black text-white">Доступні кейси</h3>
+            <span class="text-xs font-mono text-slate-400" id="casesCountLabel">14 шт.</span>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <button data-cat="all" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow">Усі</button>
+            <button data-cat="free" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10">Безкоштовні</button>
+            <button data-cat="nft" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10">NFT</button>
+            <button data-cat="gifts" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10">Подарки</button>
+            <button data-cat="premium" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10">Преміум</button>
+          </div>
+
+          <div id="casesGrid" class="grid grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 2: ЗАРОБІТОК (EARN / TASKS)
+           ========================================================= -->
+      <section id="tab-earn" class="tab-content hidden space-y-4">
+        <div>
+          <h2 class="text-xl font-black text-white">Заробіток</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Обирай, як заробляти: канали, завдання чи стрік</p>
+        </div>
+
+        <!-- Hero Card -->
+        <div class="rounded-3xl p-4 bg-gradient-to-br from-indigo-900/80 via-purple-900/70 to-[#181b42] border border-purple-400/35 flex items-center justify-between gap-2">
+          <div class="space-y-2">
+            <h3 class="text-lg font-black text-white leading-tight">Заробляй без<br/>вкладень</h3>
+            <button onclick="document.getElementById('channelTasksBlock').scrollIntoView({behavior:'smooth'})" class="btn-gold px-4 py-2 rounded-full text-xs font-black text-slate-950">Почати</button>
+          </div>
+          <div class="text-6xl drop-shadow-[0_0_24px_rgba(251,191,36,0.4)]">💰</div>
+        </div>
+
+        <h3 class="text-sm font-black text-white px-1">Способи заробітку</h3>
+
+        <!-- Mandatory Channel Subscriptions (synced with Daily Case) -->
+        <div id="channelTasksBlock" class="space-y-2.5">
+          <div class="glass rounded-3xl p-3.5 border border-cyan-400/30 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-xl">📢</div>
+                <div>
+                  <div class="text-xs font-black text-white">Канал @sp1nUPLIVE</div>
+                  <div class="text-[10px] text-slate-400">Обов'язково для щоденного кейсу</div>
+                </div>
+              </div>
+              <span class="text-xs font-black text-amber-300">+15 ⭐</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="https://t.me/sp1nUPLIVE" target="_blank" rel="noopener" class="py-2 rounded-xl bg-sky-500/20 border border-sky-400/40 text-center text-xs font-bold text-sky-200">Відкрити канал</a>
+              <button data-ch="live" class="verify-ch-btn py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 text-xs font-black">Перевірити</button>
+            </div>
+          </div>
+
+          <div class="glass rounded-3xl p-3.5 border border-cyan-400/30 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-xl">📰</div>
+                <div>
+                  <div class="text-xs font-black text-white">Канал @sp1nupNEWS</div>
+                  <div class="text-[10px] text-slate-400">Обов'язково для щоденного кейсу</div>
+                </div>
+              </div>
+              <span class="text-xs font-black text-amber-300">+15 ⭐</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="https://t.me/sp1nupNEWS" target="_blank" rel="noopener" class="py-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-center text-xs font-bold text-purple-200">Відкрити канал</a>
+              <button data-ch="news" class="verify-ch-btn py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 text-xs font-black">Перевірити</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Daily Streak -->
+        <div class="glass rounded-3xl p-4 space-y-3 border border-amber-400/30">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-black text-white">Щоденний стрік (7 днів)</h3>
+              <p class="text-[11px] text-slate-400" id="streakSubtitle">День 1 з 7 • +25 ⭐</p>
+            </div>
+            <button id="claimStreakBtn" class="btn-gold px-3.5 py-2 rounded-xl text-slate-950 font-black text-xs">Забрати</button>
+          </div>
+          <div id="streakDaysGrid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <!-- Demo Clicker & Coming Soon Cards (MoonUp style) -->
+        <div class="glass rounded-3xl p-4 flex items-center justify-between gap-3 bg-gradient-to-r from-[#1d2252] to-[#2c2565]">
+          <div class="space-y-1.5">
+            <h4 class="text-base font-black text-white">Клікер</h4>
+            <p class="text-[11px] text-slate-300">Тапай по зірці щодня й збирай ⭐ на баланс</p>
+            <button id="demoClickerBtn" class="btn-gold px-4 py-1.5 rounded-full text-xs font-black text-slate-950">Тапнути (+1 ⭐)</button>
+          </div>
+          <button id="demoClickerCircle" class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-purple-700 border-2 border-purple-300/60 flex items-center justify-center text-3xl shadow-lg active:scale-90 transition shrink-0">⭐</button>
+        </div>
+
+        <div class="glass rounded-3xl p-4 flex items-center justify-between gap-3 opacity-85">
+          <div class="space-y-1.5">
+            <h4 class="text-sm font-black text-white">Ролики в TikTok і Shorts</h4>
+            <p class="text-[11px] text-slate-400">Знімай ролики та нарізки про @sp1nUp</p>
+            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/35 text-[10px] font-black">🕒 СКОРО</span>
+          </div>
+          <div class="text-4xl">🎬</div>
+        </div>
+
+        <div class="glass rounded-3xl p-4 flex items-center justify-between gap-3 opacity-85">
+          <div class="space-y-1.5">
+            <h4 class="text-sm font-black text-white">Коментарі в TikTok і Telegram</h4>
+            <p class="text-[11px] text-slate-400">Пиши коментарі під відео та в чатах</p>
+            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/35 text-[10px] font-black">🕒 СКОРО</span>
+          </div>
+          <div class="text-4xl">💬</div>
+        </div>
+
+        <!-- Footer Links -->
+        <div class="text-center text-[11px] text-slate-400 pt-2 space-y-1.5">
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <span>Угода</span><span>·</span><span>Конфіденційність</span><span>·</span><span>Документи</span>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <span>Чесна гра</span><span>·</span>
+            <button onclick="openSupportModal()" class="text-cyan-300 font-bold hover:underline">Підтримка</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 3: АПГРЕЙД (MOONUP STYLE GAUGE)
+           ========================================================= -->
+      <section id="tab-upgrade" class="tab-content hidden space-y-3.5">
+        <!-- Mini Toolbar -->
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <button id="upgSoundBtn" class="w-9 h-9 rounded-full glass flex items-center justify-center text-sm" title="Звук">🔊</button>
+            <button id="upgFastBtn" class="w-9 h-9 rounded-full glass flex items-center justify-center text-sm" title="Швидкий режим">⚡</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="showToast('Обери ставку та бажаний подарунок для апгрейду!')" class="w-9 h-9 rounded-full glass flex items-center justify-center text-sm">ℹ️</button>
+            <div class="w-9 h-9 rounded-full glass border border-emerald-400/40 flex items-center justify-center text-sm text-emerald-400">🛡️</div>
+          </div>
+        </div>
+
+        <!-- Circular SVG Gauge -->
+        <div id="upgradeCardBox" class="flex flex-col items-center justify-center py-2 relative">
+          <div class="relative w-60 h-60 flex items-center justify-center">
+            <!-- Outer Tick Ring -->
+            <svg viewBox="0 0 260 260" class="w-full h-full absolute inset-0">
+              <circle cx="130" cy="130" r="118" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
+              <circle cx="130" cy="130" r="102" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="18" />
+              <text x="130" y="28" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">100%</text>
+              <text x="28" y="134" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">50%</text>
+              <text x="232" y="134" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">50%</text>
+            </svg>
+
+            <!-- Rotating Win Arc + Pointer -->
+            <div id="upgradeWheelContainer" class="w-full h-full absolute inset-0 transition-transform duration-[4000ms] ease-[cubic-bezier(0.12,0.85,0.16,1)]">
+              <svg viewBox="0 0 260 260" class="w-full h-full -rotate-90">
+                <defs>
+                  <linearGradient id="moonWinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="50%" stop-color="#7c5cff" />
+                    <stop offset="100%" stop-color="#fbbf24" />
+                  </linearGradient>
+                </defs>
+                <circle id="upgradeWinArc" cx="130" cy="130" r="102" fill="none" stroke="url(#moonWinGrad)" stroke-width="18" stroke-dasharray="0 641" />
+              </svg>
+            </div>
+
+            <!-- Static Bottom Golden Pointer Arrow -->
+            <div class="absolute bottom-6 z-20 flex flex-col items-center pointer-events-none">
+              <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-b-[16px] border-b-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.9)]"></div>
+            </div>
+
+            <!-- Inner Display Circle -->
+            <div class="w-36 h-36 rounded-full bg-[#121636]/95 border border-white/10 shadow-inner flex flex-col items-center justify-center z-10 pointer-events-none">
+              <span id="upgradeChanceText" class="text-4xl font-black font-mono text-white">0%</span>
+              <span id="upgradeStatusText" class="text-[11px] font-semibold text-slate-400 mt-1 text-center px-3">виберіть подарунки</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Selection Boxes (MoonUp style) -->
+        <div class="grid grid-cols-2 gap-3">
+          <button id="chooseStakeBtn" class="glass rounded-3xl p-4 min-h-[126px] flex flex-col items-center justify-center text-center border border-white/10 hover:border-purple-400/50 transition">
+            <div id="selectedStakePreview" class="flex flex-col items-center justify-center">
+              <span class="text-amber-400 text-2xl font-black mb-1">⌄</span>
+              <span class="text-xs font-bold text-slate-200 leading-snug">Виберіть подарунки<br/>та/або баланс</span>
+            </div>
+          </button>
+
+          <button id="chooseTargetBtn" class="glass rounded-3xl p-4 min-h-[126px] flex flex-col items-center justify-center text-center border border-white/10 hover:border-amber-400/50 transition">
+            <div id="selectedTargetPreview" class="flex flex-col items-center justify-center">
+              <span class="text-amber-400 text-2xl font-black mb-1">⌃</span>
+              <span class="text-xs font-bold text-slate-200 leading-snug">Виберіть подарунок<br/>для апгрейду</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Action Button "Покращити" -->
+        <button id="spinUpgradeBtn" disabled class="btn-gold w-full py-3.5 rounded-2xl text-slate-950 font-black text-sm flex flex-col items-center justify-center leading-tight disabled:opacity-45 disabled:shadow-none">
+          <span id="upgBtnTitle">⌃ Покращити</span>
+          <span id="upgBtnSub" class="text-[10px] font-semibold opacity-80">додайте подарунок або суму</span>
+        </button>
+
+        <!-- Balance Slider Panel -->
+        <div class="glass rounded-3xl p-4 space-y-3 border border-white/10">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-300">Сума балансу:</span>
+            <span class="font-mono font-bold text-amber-300"><span id="upgBalanceVal">0</span> ⭐ <span class="text-slate-400">(макс. <span id="upgBalanceMax">0</span> ⭐)</span></span>
+          </div>
+          <input id="upgBalanceSlider" type="range" min="0" max="100" value="0" class="cosmic-slider w-full" />
+          <div class="grid grid-cols-5 gap-1.5">
+            <button data-bpct="0" class="bpct-btn py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-slate-200">0</button>
+            <button data-bpct="10" class="bpct-btn py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-slate-200">+10%</button>
+            <button data-bpct="25" class="bpct-btn py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-slate-200">+25%</button>
+            <button data-bpct="50" class="bpct-btn py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-slate-200">+50%</button>
+            <button data-bpct="100" class="bpct-btn py-1.5 rounded-xl bg-purple-500/25 border border-purple-400/45 text-[11px] font-bold text-purple-200">MAX</button>
+          </div>
+          <!-- Quick Target Multipliers -->
+          <div class="grid grid-cols-4 gap-1.5 pt-1 border-t border-white/5">
+            <button data-mult="1.5" class="mult-btn py-1.5 rounded-xl bg-white/5 text-[11px] font-mono font-bold text-cyan-300 border border-white/10">x1.5</button>
+            <button data-mult="2" class="mult-btn py-1.5 rounded-xl bg-white/5 text-[11px] font-mono font-bold text-cyan-300 border border-white/10">x2</button>
+            <button data-mult="5" class="mult-btn py-1.5 rounded-xl bg-white/5 text-[11px] font-mono font-bold text-purple-300 border border-white/10">x5</button>
+            <button data-mult="10" class="mult-btn py-1.5 rounded-xl bg-white/5 text-[11px] font-mono font-bold text-amber-300 border border-white/10">x10</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 4: БОНУСИ (MOONUP STYLE REFERRALS & PROMO)
+           ========================================================= -->
+      <section id="tab-bonuses" class="tab-content hidden space-y-4">
+        <h2 class="text-xl font-black text-white">Бонуси</h2>
+
+        <!-- Emerald Referral Card -->
+        <div class="rounded-3xl p-4 bg-gradient-to-br from-emerald-600/90 via-teal-700/85 to-emerald-950/90 border border-emerald-400/40 shadow-xl space-y-3.5">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-emerald-100">Друзі · реферальні нагороди</div>
+              <div class="text-3xl font-black text-white mt-1 flex items-center gap-1.5">+1 <span class="text-amber-300 text-2xl">⭐</span></div>
+              <div class="text-xs font-bold text-emerald-100/90">за одного друга</div>
+              <div class="text-[11px] text-emerald-100/75 mt-0.5">Запрошуй друзів і отримуй нагороду + відкрий NFT кейс</div>
+            </div>
+            <div class="text-4xl bg-black/25 p-2.5 rounded-2xl border border-white/15">👥</div>
+          </div>
+
+          <div class="rounded-2xl border border-dashed border-emerald-200/50 bg-black/25 px-3 py-2.5 flex items-center gap-2">
+            <span class="text-emerald-300 text-sm">🔗</span>
+            <input id="refLinkInput" type="text" readonly value="t.me/sp1nUp_bot?start=ref_12345" class="flex-1 bg-transparent text-xs font-mono text-white outline-none truncate" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="copyRefBtn" class="py-2.5 rounded-2xl bg-emerald-900/70 hover:bg-emerald-900 border border-emerald-300/35 text-xs font-black text-white">Скопіювати</button>
+            <button id="shareRefBtn" class="btn-purple py-2.5 rounded-2xl text-xs font-black text-white">Поділитися</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-center">
+            <div><div class="text-[9px] uppercase tracking-wider text-emerald-100/75">Запрошено</div><div class="text-base font-black text-white" id="bonusRefCount">0</div></div>
+            <div><div class="text-[9px] uppercase tracking-wider text-emerald-100/75">Активних</div><div class="text-base font-black text-white" id="bonusRefActive">0</div></div>
+            <div><div class="text-[9px] uppercase tracking-wider text-emerald-100/75">Зароблено</div><div class="text-base font-black text-amber-300"><span id="bonusRefEarned">0</span> ⭐</div></div>
+          </div>
+        </div>
+
+        <!-- Free NFT Claim Tracker Card -->
+        <div class="glass rounded-3xl p-4 border border-amber-400/40 space-y-3 bg-gradient-to-br from-purple-900/60 to-[#181b42]">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-black text-white">🎁 Безкоштовний NFT Кейс</h3>
+              <p class="text-[11px] text-slate-300">Запроси 5 друзів щоб забрати свій NFT!</p>
+            </div>
+            <span class="text-xs font-mono font-black text-amber-300" id="freeNftProgressText">0 / 5</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-black/45 overflow-hidden border border-white/10">
+            <div id="freeNftProgressBar" class="h-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="bonusPendingNftInfo" class="text-[11px] text-slate-300"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="demoAddFriendBtn" class="py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-cyan-200">+1 друг (тест)</button>
+            <button id="bonusOpenFreeNftBtn" class="btn-gold py-2 rounded-xl text-xs font-black text-slate-950">Відкрити / Забрати</button>
+          </div>
+        </div>
+
+        <!-- Promo Codes Card (MoonUp style) -->
+        <div class="rounded-3xl p-4 bg-gradient-to-br from-purple-900/70 via-indigo-900/70 to-[#181b42] border border-purple-400/35 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="text-4xl">🎟️</div>
+            <div>
+              <h3 class="text-base font-black text-white">Промокоди</h3>
+              <p class="text-[11px] text-slate-300">Код від блогера або з нашого каналу — нагорода одразу на баланс</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="promoInput" type="text" placeholder="Введіть промокод" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-black/45 border border-white/15 text-xs font-mono font-bold text-white uppercase outline-none focus:border-purple-400" />
+            <button id="applyPromoBtn" class="btn-gold px-4 py-2.5 rounded-2xl text-xs font-black text-slate-950 shrink-0">Застосувати</button>
+          </div>
+          <p class="text-[10px] text-slate-400">Демо-коди: <span class="font-mono text-amber-300">SP1NUP</span>, <span class="font-mono text-amber-300">STAR2026</span>, <span class="font-mono text-amber-300">NFTFREE</span></p>
+        </div>
+
+        <!-- Daily Box Shortcut -->
+        <button onclick="handleDailyCaseClick()" class="w-full glass rounded-3xl p-4 flex items-center justify-between text-left border border-emerald-400/30 active:scale-[0.98] transition">
+          <div>
+            <h4 class="text-sm font-black text-white">Щоденний бокс</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5">Підпишись на @sp1nUPLIVE та @sp1nupNEWS</p>
+          </div>
+          <span class="text-3xl">🎁</span>
+        </button>
+      </section>
+
+      <!-- =========================================================
+           TAB 5: ПРОФІЛЬ
+           ========================================================= -->
+      <section id="tab-profile" class="tab-content hidden space-y-4">
+        <!-- User Card -->
+        <div class="glass rounded-3xl p-4 space-y-3">
+          <div class="flex items-center gap-3.5">
+            <div id="userAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 via-indigo-500 to-cyan-400 flex items-center justify-center text-2xl font-black text-white overflow-hidden shrink-0 border border-white/20">S</div>
+            <div class="flex-1 min-w-0">
+              <h2 id="userName" class="text-base font-black text-white truncate">Гравець Sp1nUp</h2>
+              <p id="userHandle" class="text-xs font-mono text-purple-300 truncate">@sp1nUp_user</p>
+              <p id="userTgId" class="text-[10px] font-mono text-slate-400">ID: 123456789</p>
+            </div>
+            <span id="profileModeBadge" class="text-[9px] font-mono font-bold px-2 py-1 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/35">DEMO</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openDepositModal()" class="btn-purple py-2.5 rounded-xl text-xs font-black text-white">Поповнити ⭐</button>
+            <button onclick="openSupportModal()" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-black text-cyan-200">Підтримка 💬</button>
+          </div>
+        </div>
+
+        <!-- Key Stats Grid (with Оборот) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="glass rounded-2xl p-3 border border-amber-400/30">
+            <div class="text-[10px] text-slate-400">Загальний оборот</div>
+            <div class="text-lg font-black font-mono text-amber-300 mt-0.5"><span id="statTurnover">0</span> ⭐</div>
+          </div>
+          <div class="glass rounded-2xl p-3">
+            <div class="text-[10px] text-slate-400">Відкрито кейсів</div>
+            <div class="text-lg font-black font-mono text-cyan-300 mt-0.5" id="statCasesOpened">0</div>
+          </div>
+          <div class="glass rounded-2xl p-3">
+            <div class="text-[10px] text-slate-400">Запрошено друзів</div>
+            <div class="text-lg font-black font-mono text-emerald-300 mt-0.5" id="statRefCount">0</div>
+          </div>
+          <div class="glass rounded-2xl p-3">
+            <div class="text-[10px] text-slate-400">Зароблено з рефералів</div>
+            <div class="text-lg font-black font-mono text-purple-300 mt-0.5"><span id="statRefEarned">0</span> ⭐</div>
+          </div>
+        </div>
+
+        <!-- Pending NFTs (Locked until 5 friends) -->
+        <div id="pendingNftSection" class="hidden space-y-2">
+          <h3 class="text-sm font-black text-amber-300 px-1">Очікують розблокування (5 друзів)</h3>
+          <div id="pendingNftList" class="space-y-2"></div>
+        </div>
+
+        <!-- Inventory -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-black text-white">Інвентар (<span id="invCount">0</span>)</h3>
+            <button id="sellAllBtn" class="text-xs font-bold text-rose-400 disabled:opacity-40">Продати все</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-inv-filter="all" class="inv-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-purple-500/35 text-white border border-purple-400/50">Усі</button>
+            <button data-inv-filter="NFT" class="inv-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10">NFT</button>
+            <button data-inv-filter="GIFT" class="inv-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10">Подарки</button>
+          </div>
+          <div id="inventoryGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- History -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-black text-white">Історія транзакцій</h3>
+            <span class="text-[10px] font-mono text-slate-400" id="txCount">0</span>
+          </div>
+          <div id="historyList" class="space-y-2"></div>
+        </div>
+
+        <!-- Collapsible LIVE XTR / DEMO Settings -->
+        <details class="glass rounded-3xl p-4 border border-cyan-400/25">
+          <summary class="text-xs font-black text-cyan-300 cursor-pointer list-none flex items-center justify-between">
+            <span>⚙️ Налаштування оплати (LIVE XTR / DEMO)</span>
+            <span>▾</span>
+          </summary>
+          <div class="mt-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-slate-300">Режим оплати:</span>
+              <button id="toggleLiveModeBtn" class="px-3 py-1 rounded-xl text-[10px] font-black border bg-amber-400/20 text-amber-300 border-amber-400/40">DEMO</button>
+            </div>
+            <input id="apiUrlInput" type="url" placeholder="https://your-server.onrender.com" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs font-mono text-white outline-none focus:border-cyan-400" />
+            <div class="grid grid-cols-2 gap-2">
+              <button id="saveApiBtn" class="py-2 rounded-xl bg-white/10 text-xs font-bold text-white">Зберегти URL</button>
+              <button id="testApiBtn" class="py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-xs font-bold text-cyan-200">Перевірити зв'язок</button>
+            </div>
+            <p id="apiStatusText" class="text-[10px] text-slate-400">Статус: використовується DEMO-режим.</p>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION (5 tabs, raised center Upgrade button) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] z-40 glass-nav px-2 pt-2 pb-[calc(10px+env(safe-area-inset-bottom,0px))] grid grid-cols-5 items-end">
+      <button data-tab="games" class="nav-btn active flex flex-col items-center gap-1 text-purple-300">
+        <span class="text-lg leading-none">🏠</span>
+        <span class="text-[10px] font-bold">Ігри</span>
+      </button>
+      <button data-tab="earn" class="nav-btn flex flex-col items-center gap-1 text-slate-400">
+        <span class="text-lg leading-none">📋</span>
+        <span class="text-[10px] font-bold">Заробіток</span>
+      </button>
+      <div class="flex flex-col items-center -mt-6">
+        <button data-tab="upgrade" class="nav-btn center-upgrade-btn w-14 h-14 rounded-full flex items-center justify-center text-2xl">
+          🌙
+        </button>
+        <span class="text-[10px] font-black text-amber-300 mt-1">Апгрейд</span>
+      </div>
+      <button data-tab="bonuses" class="nav-btn flex flex-col items-center gap-1 text-slate-400">
+        <span class="text-lg leading-none">⭐</span>
+        <span class="text-[10px] font-bold">Бонуси</span>
+      </button>
+      <button data-tab="profile" class="nav-btn flex flex-col items-center gap-1 text-slate-400">
+        <span class="text-lg leading-none">👛</span>
+        <span class="text-[10px] font-bold">Профіль</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Subscription Gate for Daily Case -->
+  <div id="subGateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/82 backdrop-blur-md p-4">
+    <div class="glass-strong rounded-3xl w-full max-w-[380px] p-5 space-y-4 animate-fade-up border border-cyan-400/35 text-center">
+      <div class="text-5xl">🎁</div>
+      <div>
+        <h3 class="text-lg font-black text-white">Підпишись на канали</h3>
+        <p class="text-xs text-slate-300 mt-1">Щоб відкрити <b>Щоденний кейс (0 ⭐)</b>, потрібна підписка на обидва наші Telegram-канали:</p>
+      </div>
+      <div class="space-y-2.5 text-left">
+        <a href="https://t.me/sp1nUPLIVE" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-3 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-xs font-bold text-white">
+          <span>1. @sp1nUPLIVE</span><span id="subStatusLive" class="text-sky-300">Відкрити ›</span>
+        </a>
+        <a href="https://t.me/sp1nupNEWS" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-3 rounded-2xl bg-purple-500/20 border border-purple-400/40 text-xs font-bold text-white">
+          <span>2. @sp1nupNEWS</span><span id="subStatusNews" class="text-purple-300">Відкрити ›</span>
+        </a>
+      </div>
+      <button id="verifyBothSubsBtn" class="btn-gold w-full py-3 rounded-2xl text-xs font-black text-slate-950">Перевірити підписку</button>
+      <button onclick="document.getElementById('subGateModal').classList.replace('flex','hidden')" class="text-xs text-slate-400">Закрити</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Support Bot -->
+  <div id="supportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/82 backdrop-blur-md p-4">
+    <div class="glass-strong rounded-3xl w-full max-w-[360px] p-5 space-y-4 animate-fade-up border border-purple-400/35 text-center">
+      <div class="text-5xl">🛟</div>
+      <div>
+        <h3 class="text-lg font-black text-white">Підтримка Sp1nUp</h3>
+        <p class="text-xs text-slate-300 mt-1">Якщо є питання по поповненню, кейсах або виводу NFT — пиши в наш офіційний бот підтримки:</p>
+        <div class="mt-2 inline-block px-3 py-1 rounded-xl bg-white/10 font-mono text-xs text-cyan-300">@sp1nUp_support_bot</div>
+      </div>
+      <a id="supportBotLink" href="https://t.me/sp1nUp_support_bot" target="_blank" rel="noopener" class="btn-purple block w-full py-3 rounded-2xl text-xs font-black text-white">Написати в бот</a>
+      <button onclick="document.getElementById('supportModal').classList.replace('flex','hidden')" class="text-xs text-slate-400">Закрити</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Case Roulette -->
+  <div id="caseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3">
+    <div class="glass-strong rounded-3xl w-full max-w-[430px] max-h-[92dvh] overflow-y-auto no-scrollbar animate-fade-up border border-white/15">
+      <div class="sticky top-0 glass-strong px-4 py-3 flex items-center justify-between border-b border-white/10 z-20">
+        <div>
+          <h3 id="caseModalTitle" class="text-base font-black text-white">Кейс</h3>
+          <p id="caseModalPrice" class="text-xs text-amber-300 font-bold">50 ⭐</p>
+        </div>
+        <button id="closeCaseModal" class="w-8 h-8 rounded-xl bg-white/10 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div class="relative rounded-2xl bg-[#070917] border border-white/15 overflow-hidden py-4">
+          <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[3px] bg-gradient-to-b from-amber-300 via-purple-400 to-amber-300 z-20"></div>
+          <div class="absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#070917] to-transparent z-10 pointer-events-none"></div>
+          <div class="absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#070917] to-transparent z-10 pointer-events-none"></div>
+          <div id="rouletteStrip" class="flex items-center gap-2.5 px-4 will-change-transform"></div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <label class="flex items-center gap-2 px-3 py-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer shrink-0">
+            <input id="fastSpinToggle" type="checkbox" class="accent-purple-500 w-4 h-4" />
+            <span class="text-xs font-bold text-slate-200">Швидко</span>
+          </label>
+          <button id="spinCaseBtn" class="btn-purple flex-1 py-3 rounded-2xl text-sm font-black text-white">Крутити кейс</button>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Вміст та шанси</h4>
+          <div id="caseDropsList" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Win Result -->
+  <div id="winModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/88 backdrop-blur-md p-4">
+    <div class="glass-strong rounded-3xl w-full max-w-[370px] p-5 text-center space-y-4 animate-fade-up border border-white/15">
+      <div id="winTitleLabel" class="text-xs uppercase tracking-widest text-emerald-400 font-black">Вітаємо з дропом!</div>
+      <div id="winItemCard" class="mx-auto w-40 h-40 rounded-3xl border-2 flex flex-col items-center justify-center bg-[#181c40] p-3 relative">
+        <span id="winItemType" class="absolute top-2 left-2 text-[9px] font-bold px-1.5 py-0.5 rounded-md">NFT</span>
+        <span id="winItemSerial" class="absolute top-2 right-2 text-[9px] font-mono text-slate-300">#0482</span>
+        <div id="winItemEmoji" class="text-5xl my-2">🎁</div>
+        <div id="winItemBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full">Rare</div>
+      </div>
+      <div>
+        <h3 id="winItemName" class="text-lg font-black text-white">Plush Pepe</h3>
+        <p id="winItemValue" class="text-sm font-bold text-amber-300 mt-0.5">250 ⭐</p>
+      </div>
+      <div id="winActionsNormal" class="grid grid-cols-2 gap-2">
+        <button id="sellWinBtn" class="py-2.5 rounded-2xl bg-white/10 border border-white/15 text-xs font-bold text-white">Продати</button>
+        <button id="keepWinBtn" class="btn-purple py-2.5 rounded-2xl text-xs font-bold text-white">В інвентар</button>
+      </div>
+      <div id="winActionsPending" class="hidden space-y-2">
+        <p class="text-[11px] text-amber-200 bg-amber-400/15 border border-amber-400/35 rounded-xl p-2">Запросіть <b>5 друзів</b> щоб забрати цей NFT в інвентар!</p>
+        <button id="goInviteFromWinBtn" class="btn-gold w-full py-3 rounded-2xl text-xs font-black text-slate-950">Запросити 5 друзів щоб забрати</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Deposit -->
+  <div id="depositModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/82 backdrop-blur-md p-3">
+    <div class="glass-strong rounded-3xl w-full max-w-[390px] p-5 space-y-4 animate-fade-up border border-white/15">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-black text-white">Поповнення ⭐</h3>
+          <p class="text-[11px] text-slate-400" id="depositModeHint">Режим: DEMO</p>
+        </div>
+        <button id="closeDepositModal" class="w-8 h-8 rounded-xl bg-white/10 text-slate-300">✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button data-preset="50" class="dep-preset p-2.5 rounded-xl bg-[#1a1f45] border border-white/10 text-xs font-black text-white">50 ⭐</button>
+        <button data-preset="100" class="dep-preset p-2.5 rounded-xl bg-[#1a1f45] border border-white/10 text-xs font-black text-white">100 ⭐</button>
+        <button data-preset="250" class="dep-preset p-2.5 rounded-xl bg-[#1a1f45] border border-white/10 text-xs font-black text-white">250 ⭐</button>
+        <button data-preset="500" class="dep-preset p-2.5 rounded-xl bg-[#1a1f45] border border-white/10 text-xs font-black text-white">500 ⭐<div class="text-[9px] text-emerald-400">+5%</div></button>
+        <button data-preset="1000" class="dep-preset p-2.5 rounded-xl bg-[#1a1f45] border border-amber-400/50 text-xs font-black text-amber-300">1000 ⭐<div class="text-[9px] text-emerald-400">+10%</div></button>
+        <button data-preset="2500" class="dep-preset p-2.5 rounded-xl bg-[#1a1f45] border border-white/10 text-xs font-black text-white">2500 ⭐<div class="text-[9px] text-emerald-400">+10%</div></button>
+      </div>
+      <input id="customDepositInput" type="number" min="10" max="100000" value="500" class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm font-mono font-bold text-white outline-none focus:border-purple-400" />
+      <div class="rounded-2xl bg-[#1a1f45] border border-white/10 p-3 text-xs space-y-1">
+        <div class="flex justify-between text-slate-300"><span>До сплати:</span><span id="depPaySummary" class="font-bold text-white">500 ⭐</span></div>
+        <div class="flex justify-between text-emerald-400"><span>Бонус:</span><span id="depBonusSummary" class="font-bold">+25 ⭐ (+5%)</span></div>
+        <div class="flex justify-between border-t border-white/10 pt-1 text-amber-300 font-black"><span>Буде зараховано:</span><span id="depTotalSummary">525 ⭐</span></div>
+      </div>
+      <button id="confirmDepositBtn" class="btn-purple w-full py-3.5 rounded-2xl text-white font-black text-sm">Оплатити 500 ⭐</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Withdraw NFT -->
+  <div id="withdrawModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/82 backdrop-blur-md p-3">
+    <div class="glass-strong rounded-3xl w-full max-w-[390px] p-5 space-y-4 animate-fade-up border border-white/15">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">Вивід NFT / Подарка</h3>
+        <button id="closeWithdrawModal" class="w-8 h-8 rounded-xl bg-white/10 text-slate-300">✕</button>
+      </div>
+      <div id="withdrawItemPreview" class="rounded-2xl bg-[#1a1f45] border border-white/10 p-3 flex items-center gap-3"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button data-wd-tab="tg" class="wd-tab-btn py-2 rounded-xl text-xs font-bold bg-purple-500/35 text-white border border-purple-400/50">На Telegram</button>
+        <button data-wd-tab="ton" class="wd-tab-btn py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10">На TON-гаманець</button>
+      </div>
+      <input id="wdAddressInput" type="text" placeholder="@username" class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm font-mono text-white outline-none focus:border-cyan-400" />
+      <button id="confirmWithdrawBtn" class="btn-purple w-full py-3.5 rounded-2xl text-white font-black text-sm">Підтвердити вивід</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Select Upgrade Item -->
+  <div id="selectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/82 backdrop-blur-md p-3">
+    <div class="glass-strong rounded-3xl w-full max-w-[410px] max-h-[82dvh] flex flex-col animate-fade-up border border-white/15">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+        <h3 id="selectModalTitle" class="text-sm font-black text-white">Вибір предмета</h3>
+        <button id="closeSelectModal" class="w-8 h-8 rounded-xl bg-white/10 text-slate-300">✕</button>
+      </div>
+      <div id="selectModalBody" class="p-4 overflow-y-auto no-scrollbar space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-2xl glass-strong border border-purple-400/50 text-xs font-bold text-white shadow-2xl whitespace-nowrap max-w-[92vw] truncate"></div>
+
+  <script>
+    // =========================================================
+    // 1. TELEGRAM SDK, AUDIO & STARFIELD
+    // =========================================================
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try { tg.ready(); tg.expand(); tg.setHeaderColor('#0d1025'); tg.setBackgroundColor('#0d1025'); } catch (e) {}
+    }
+
+    // Generate subtle cosmic floating stars
+    (function initStars() {
+      const sf = document.getElementById('starfield');
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        const size = (1 + Math.random() * 2.2).toFixed(1);
+        const left = (Math.random() * 100).toFixed(1);
+        const top = (Math.random() * 100).toFixed(1);
+        const dur = (2.5 + Math.random() * 4).toFixed(1);
+        const drift = (14 + Math.random() * 16).toFixed(1);
+        html += `<span class="star-dot" style="width:${size}px;height:${size}px;left:${left}%;top:${top}%;--dur:${dur}s;--drift:${drift}s;"></span>`;
+      }
+      sf.innerHTML = html;
+    })();
+
+    function haptic(type = 'light') {
+      try {
+        if (!tg?.HapticFeedback) return;
+        if (['success', 'error', 'warning'].includes(type)) tg.HapticFeedback.notificationOccurred(type);
+        else tg.HapticFeedback.impactOccurred(type);
+      } catch (e) {}
+    }
+
+    let audioCtx = null;
+    function playBeep(freq = 540, dur = 0.045, type = 'triangle', vol = 0.04) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq; gain.gain.value = vol;
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 2. DATA: ITEMS, 14 CASES, PROMO CODES
+    // =========================================================
+    const RARITY_LABELS = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' };
+    const ITEM_POOL = [
+      { id: 'heart_gift', name: 'Heart Box', emoji: '💝', value: 25, rarity: 'common', type: 'GIFT' },
+      { id: 'teddy', name: 'Teddy Bear', emoji: '🧸', value: 40, rarity: 'common', type: 'GIFT' },
+      { id: 'rose', name: 'Red Rose', emoji: '🌹', value: 60, rarity: 'uncommon', type: 'GIFT' },
+      { id: 'cake', name: 'Birthday Cake', emoji: '🎂', value: 90, rarity: 'uncommon', type: 'GIFT' },
+      { id: 'star_jar', name: 'Star Jar', emoji: '🫙', value: 140, rarity: 'rare', type: 'GIFT' },
+      { id: 'rocket', name: 'Space Rocket', emoji: '🚀', value: 210, rarity: 'rare', type: 'NFT' },
+      { id: 'diamond_ring', name: 'Diamond Ring', emoji: '💍', value: 350, rarity: 'epic', type: 'NFT' },
+      { id: 'crystal_ball', name: 'Crystal Ball', emoji: '🔮', value: 520, rarity: 'epic', type: 'NFT' },
+      { id: 'crown_nft', name: 'Neon Crown', emoji: '👑', value: 780, rarity: 'epic', type: 'NFT' },
+      { id: 'plush_pepe', name: 'Plush Pepe', emoji: '🐸', value: 1350, rarity: 'legendary', type: 'NFT' },
+      { id: 'durov_cap', name: "Durov's Cap", emoji: '🧢', value: 2100, rarity: 'legendary', type: 'NFT' },
+      { id: 'golden_ton', name: 'Golden TON', emoji: '💎', value: 3600, rarity: 'mythic', type: 'NFT' },
+      { id: 'mythic_phoenix', name: 'Cyber Phoenix', emoji: '🔥', value: 5500, rarity: 'mythic', type: 'NFT' },
+    ];
+
+    const CASES = [
+      { id: 'daily_free', name: 'Щоденний кейс', badge: '24Г', cat: 'free', price: 0, emoji: '🎁', grad: 'from-emerald-600/50 to-teal-950/80', border: 'border-emerald-400/50', items: ['heart_gift', 'teddy', 'rose', 'cake', 'star_jar'] },
+      { id: 'free_nft', name: 'Безкошт. NFT Кейс', badge: '5 ДРУЗІВ', cat: 'free', shimmer: true, price: 0, isFreeNft: true, emoji: '🐸', grad: 'from-purple-600/70 via-fuchsia-700/60 to-amber-600/55', border: 'border-amber-300/65', items: ['rocket', 'diamond_ring', 'crystal_ball', 'plush_pepe', 'durov_cap'] },
+      { id: 'starter', name: 'Стартовий', badge: 'НОВАЧКАМ', cat: 'gifts', price: 50, emoji: '📦', grad: 'from-sky-600/45 to-blue-950/80', border: 'border-sky-400/45', items: ['heart_gift', 'teddy', 'rose', 'cake', 'star_jar'] },
+      { id: 'cosmic', name: 'Космічний', badge: 'NEW', cat: 'gifts', price: 99, emoji: '🌙', grad: 'from-indigo-600/50 to-slate-950/80', border: 'border-indigo-400/50', items: ['teddy', 'rose', 'cake', 'star_jar', 'rocket'] },
+      { id: 'neon_hit', name: 'Неоновий', badge: 'ХІТ', cat: 'nft', shimmer: true, price: 150, emoji: '⚡', grad: 'from-purple-600/55 to-indigo-950/80', border: 'border-purple-400/55', items: ['rose', 'cake', 'star_jar', 'rocket', 'diamond_ring'] },
+      { id: 'tg_gifts', name: 'Telegram Подарки', badge: 'GIFTS', cat: 'gifts', price: 220, emoji: '🧸', grad: 'from-pink-600/45 to-rose-950/80', border: 'border-pink-400/45', items: ['teddy', 'rose', 'cake', 'star_jar', 'rocket', 'diamond_ring'] },
+      { id: 'moon_box', name: 'Луна', badge: 'MOON', cat: 'nft', price: 280, emoji: '🌕', grad: 'from-violet-600/50 to-indigo-950/80', border: 'border-violet-400/50', items: ['cake', 'star_jar', 'rocket', 'diamond_ring', 'crystal_ball'] },
+      { id: 'pepe_hunt', name: 'Pepe Hunt', badge: 'ЛІМІТКА', cat: 'nft', shimmer: true, price: 350, emoji: '🐸', grad: 'from-lime-500/40 to-emerald-950/80', border: 'border-lime-400/50', items: ['star_jar', 'rocket', 'diamond_ring', 'plush_pepe', 'durov_cap'] },
+      { id: 'nft_prem', name: 'NFT Преміум', badge: 'РІДКІСНІ', cat: 'nft', price: 500, emoji: '🦄', grad: 'from-fuchsia-600/50 to-purple-950/80', border: 'border-fuchsia-400/50', items: ['rocket', 'diamond_ring', 'crystal_ball', 'crown_nft', 'plush_pepe'] },
+      { id: 'legendary', name: 'Легендарний', badge: 'ТОП ДРОП', cat: 'premium', price: 750, emoji: '👑', grad: 'from-amber-600/50 to-yellow-950/80', border: 'border-amber-400/55', items: ['diamond_ring', 'crystal_ball', 'crown_nft', 'plush_pepe', 'durov_cap'] },
+      { id: 'mythic_vault', name: 'Mythic Vault', badge: 'MYTHIC', cat: 'premium', shimmer: true, price: 1200, emoji: '🔥', grad: 'from-rose-600/55 to-purple-950/80', border: 'border-rose-400/60', items: ['crystal_ball', 'crown_nft', 'plush_pepe', 'golden_ton', 'mythic_phoenix'] },
+      { id: 'ton_royal', name: 'TON Royal', badge: 'TON', cat: 'premium', price: 1800, emoji: '💎', grad: 'from-cyan-600/50 to-blue-950/85', border: 'border-cyan-400/60', items: ['crown_nft', 'plush_pepe', 'durov_cap', 'golden_ton', 'mythic_phoenix'] },
+      { id: 'comet', name: 'Комета', badge: 'VIP', cat: 'premium', price: 2500, emoji: '☄️', grad: 'from-orange-600/50 to-red-950/80', border: 'border-orange-400/55', items: ['plush_pepe', 'durov_cap', 'golden_ton', 'mythic_phoenix'] },
+      { id: 'sp1nup_elite', name: 'Sp1nUp Elite', badge: 'VIP', cat: 'premium', shimmer: true, price: 5000, emoji: '🏆', grad: 'from-amber-500/60 via-purple-700/65 to-slate-950/85', border: 'border-amber-300/70', items: ['durov_cap', 'golden_ton', 'mythic_phoenix'] },
+    ];
+
+    const PROMO_CODES = { SP1NUP: 50, STAR2026: 100, NFTFREE: 25 };
+    const STREAK_REWARDS = [25, 40, 60, 85, 110, 150, 250];
+    const SUPPORT_BOT_URL = 'https://t.me/sp1nUp_support_bot';
+
+    // =========================================================
+    // 3. STATE & PERSISTENCE
+    // =========================================================
+    const STORAGE_KEY = 'sp1nup_cosmic_v4';
+    const DEFAULT_STATE = {
+      balance: 1000,
+      turnover: 0,
+      casesOpened: 0,
+      referralsCount: 0,
+      referralEarned: 0,
+      subscribedChannels: { live: false, news: false },
+      lastFreeCaseAt: 0,
+      streakDay: 0,
+      lastStreakAt: 0,
+      soundEnabled: true,
+      fastMode: false,
+      liveMode: false,
+      apiUrl: '',
+      usedPromos: [],
+      pendingNft: [], // Locked NFTs from Free NFT Case until 5 friends invited
+      inventory: [
+        { uid: 'init_1', itemId: 'star_jar', serial: '0412' },
+        { uid: 'init_2', itemId: 'rocket', serial: '0891' },
+      ],
+      transactions: [
+        { id: 'SP-100001', kind: 'deposit', title: 'Вітальний бонус ⭐', amount: '+1 000 ⭐', status: 'Зараховано', time: 'Щойно' },
+      ],
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch (e) { return structuredClone(DEFAULT_STATE); }
+    }
+    const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
+
+    let state = loadState();
+    let caseFilter = 'all', invFilter = 'all';
+    let currentCase = null, isSpinningCase = false, lastWonEntry = null;
+    let upgradeStake = null, upgradeTarget = null, wheelRotation = 0, isSpinningUpgrade = false;
+    let wdTab = 'tg', wdSelectedUid = null;
+
+    const getItem = (id) => ITEM_POOL.find((i) => i.id === id);
+    const fmt = (n) => Number(n).toLocaleString('uk-UA');
+    const genUid = () => 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const genSerial = () => String(Math.floor(100 + Math.random() * 9899)).padStart(4, '0');
+    const genTxId = () => 'SP-' + Math.floor(100000 + Math.random() * 899999);
+    const nowTime = () => new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+    const getTgUser = () => tg?.initDataUnsafe?.user || null;
+    const getUserId = () => getTgUser()?.id || 123456789;
+    const getTgUsername = () => getTgUser()?.username ? `@${getTgUser().username}` : '@sp1nUp_user';
+
+    function addTx(tx) {
+      state.transactions.unshift({ id: genTxId(), time: nowTime(), ...tx });
+      if (state.transactions.length > 35) state.transactions.pop();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function spawnConfetti() {
+      const colors = ['#8b5cf6', '#fbbf24', '#10b981', '#38bdf8', '#f43f5e'];
+      for (let i = 0; i < 40; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        p.style.animationDuration = 1.4 + Math.random() * 1.4 + 's';
+        p.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 3000);
+      }
+    }
+
+    // =========================================================
+    // 4. NAVIGATION & HEADER SYNC
+    // =========================================================
+    function switchTab(target) {
+      haptic('light'); playBeep(500, 0.03);
+      document.querySelectorAll('.tab-content').forEach((s) => s.classList.add('hidden'));
+      document.getElementById(`tab-${target}`).classList.remove('hidden');
+      document.querySelectorAll('nav .nav-btn').forEach((b) => {
+        if (!b.classList.contains('center-upgrade-btn')) {
+          b.className = 'nav-btn flex flex-col items-center gap-1 text-slate-400';
+        }
+      });
+      const activeBtn = document.querySelector(`nav .nav-btn[data-tab="${target}"]`);
+      if (activeBtn && !activeBtn.classList.contains('center-upgrade-btn')) {
+        activeBtn.className = 'nav-btn active flex flex-col items-center gap-1 text-purple-300';
+      }
+      if (target === 'profile') { renderInventory(); renderHistory(); renderPendingNfts(); }
+      if (target === 'bonuses') renderBonuses();
+      if (target === 'earn') renderEarn();
+      if (target === 'upgrade') updateUpgradeUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('nav .nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('headerAvatarBtn').addEventListener('click', () => switchTab('profile'));
+    document.getElementById('headerBalanceBtn').addEventListener('click', () => openDepositModal());
+
+    function updateHeaderAndStats() {
+      document.getElementById('headerStars').textContent = fmt(state.balance);
+      document.getElementById('statTurnover').textContent = fmt(state.turnover);
+      document.getElementById('statCasesOpened').textContent = fmt(state.casesOpened);
+      document.getElementById('statRefCount').textContent = fmt(state.referralsCount);
+      document.getElementById('statRefEarned').textContent = fmt(state.referralEarned);
+      document.getElementById('invCount').textContent = state.inventory.length;
+      document.getElementById('upgBalanceMax').textContent = fmt(state.balance);
+      document.getElementById('upgBalanceSlider').max = Math.max(0, state.balance);
+
+      const isLive = state.liveMode && Boolean(state.apiUrl);
+      document.getElementById('profileModeBadge').textContent = isLive ? 'LIVE XTR' : 'DEMO';
+      document.getElementById('depositModeHint').textContent = isLive ? `LIVE XTR: ${state.apiUrl}` : 'Режим: DEMO';
+      const tBtn = document.getElementById('toggleLiveModeBtn');
+      tBtn.textContent = state.liveMode ? 'LIVE XTR' : 'DEMO';
+      tBtn.className = state.liveMode
+        ? 'px-3 py-1 rounded-xl text-[10px] font-black border bg-emerald-500/20 text-emerald-300 border-emerald-400/45'
+        : 'px-3 py-1 rounded-xl text-[10px] font-black border bg-amber-400/20 text-amber-300 border-amber-400/40';
+    }
+
+    function initUser() {
+      const u = getTgUser();
+      if (u) {
+        const name = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Гравець';
+        document.getElementById('userName').textContent = name;
+        document.getElementById('userHandle').textContent = u.username ? `@${u.username}` : `ID: ${u.id}`;
+        document.getElementById('userTgId').textContent = `ID: ${u.id}`;
+        document.getElementById('refLinkInput').value = `t.me/sp1nUp_bot?start=ref_${u.id}`;
+        const av = document.getElementById('userAvatar');
+        const hAv = document.getElementById('headerAvatarBtn');
+        if (u.photo_url) {
+          av.innerHTML = `<img src="${u.photo_url}" class="w-full h-full object-cover" onerror="this.remove();" />`;
+          hAv.innerHTML = `<img src="${u.photo_url}" class="w-full h-full object-cover" onerror="this.remove();" />`;
+        } else {
+          av.textContent = name.charAt(0).toUpperCase();
+          hAv.textContent = name.charAt(0).toUpperCase();
+        }
+      }
+      document.getElementById('apiUrlInput').value = state.apiUrl || '';
+      document.getElementById('supportBotLink').href = SUPPORT_BOT_URL;
+    }
+
+    function openSupportModal() {
+      document.getElementById('supportModal').classList.replace('hidden', 'flex');
+    }
+
+    // LIVE XTR controls
+    document.getElementById('saveApiBtn').addEventListener('click', () => {
+      state.apiUrl = document.getElementById('apiUrlInput').value.trim().replace(/\/+$/, '');
+      saveState(); updateHeaderAndStats();
+      showToast(state.apiUrl ? 'URL збережено!' : 'URL очищено');
+    });
+    document.getElementById('toggleLiveModeBtn').addEventListener('click', () => {
+      if (!state.liveMode && !state.apiUrl) { showToast('Спочатку встав HTTPS URL сервера!'); return; }
+      state.liveMode = !state.liveMode; saveState(); updateHeaderAndStats();
+      showToast(state.liveMode ? 'Увімкнено LIVE XTR!' : 'Увімкнено DEMO');
+    });
+    document.getElementById('testApiBtn').addEventListener('click', async () => {
+      const url = (document.getElementById('apiUrlInput').value.trim() || state.apiUrl).replace(/\/+$/, '');
+      if (!url) { showToast('Вкажи HTTPS URL сервера'); return; }
+      const st = document.getElementById('apiStatusText'); st.textContent = 'Перевірка...';
+      try {
+        const res = await fetch(`${url}/api/balance?user_id=${getUserId()}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const d = await res.json();
+        st.textContent = `✓ Зв'язок є! Баланс: ${d.stars} ⭐`;
+        if (state.liveMode) { state.balance = Number(d.stars) || state.balance; saveState(); updateHeaderAndStats(); }
+      } catch (e) { st.textContent = `✕ Помилка: ${e.message}`; }
+    });
+
+    // =========================================================
+    // 5. LIVE TICKER & 14 CASES
+    // =========================================================
+    function renderTicker() {
+      const users = ['U.192', 'U.843', 'U.421', 'U.509', 'U.711', 'U.304'];
+      const arr = [];
+      for (let i = 0; i < 12; i++) {
+        const it = ITEM_POOL[Math.floor(Math.random() * ITEM_POOL.length)];
+        arr.push(`<div class="glass rounded-2xl px-2.5 py-1.5 flex items-center gap-2 shrink-0 border border-white/10">
+          <span class="text-xl">${it.emoji}</span>
+          <div class="leading-tight">
+            <div class="text-[10px] font-bold text-slate-200">${it.name.split(' ')[0]} · ${users[i % users.length]}</div>
+            <div class="text-[10px] font-mono text-emerald-400 font-bold">+${fmt(it.value)} ⭐</div>
+          </div>
+        </div>`);
+      }
+      document.getElementById('liveTicker').innerHTML = arr.join('') + arr.join('');
+    }
+    setInterval(() => { document.getElementById('onlineCount').textContent = `● ${fmt(2350 + Math.floor(Math.random() * 180))} грають`; }, 4500);
+
+    document.querySelectorAll('.cat-btn').forEach((btn) => btn.addEventListener('click', () => {
+      caseFilter = btn.dataset.cat;
+      document.querySelectorAll('.cat-btn').forEach((b) => b.className = 'cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10');
+      btn.className = 'cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow';
+      renderCases();
+    }));
+
+    const bothSubsDone = () => state.subscribedChannels.live && state.subscribedChannels.news;
+    const isDailyAvail = () => Date.now() - state.lastFreeCaseAt >= 24 * 3600 * 1000;
+    function getDailyCdText() {
+      const left = 24 * 3600 * 1000 - (Date.now() - state.lastFreeCaseAt);
+      if (left <= 0) return bothSubsDone() ? 'Безкоштовно' : 'Підписка';
+      return `⏳ ${Math.floor(left / 3600000)}г ${Math.floor((left % 3600000) / 60000)}хв`;
+    }
+
+    function handleDailyCaseClick() {
+      if (!bothSubsDone()) {
+        document.getElementById('subStatusLive').textContent = state.subscribedChannels.live ? '✓ Підписано' : 'Відкрити ›';
+        document.getElementById('subStatusNews').textContent = state.subscribedChannels.news ? '✓ Підписано' : 'Відкрити ›';
+        document.getElementById('subGateModal').classList.replace('hidden', 'flex');
+        return;
+      }
+      openCaseModal('daily_free');
+    }
+
+    document.getElementById('verifyBothSubsBtn').addEventListener('click', () => {
+      state.subscribedChannels.live = true;
+      state.subscribedChannels.news = true;
+      saveState();
+      document.getElementById('subGateModal').classList.replace('flex', 'hidden');
+      renderCases(); renderEarn();
+      haptic('success'); showToast('Підписку підтверджено! Щоденний кейс відкрито.');
+      openCaseModal('daily_free');
+    });
+
+    function renderCases() {
+      const list = CASES.filter((c) => caseFilter === 'all' || c.cat === caseFilter);
+      document.getElementById('casesCountLabel').textContent = `${list.length} шт.`;
+      document.getElementById('casesGrid').innerHTML = list.map((c) => {
+        const priceLabel = c.id === 'daily_free' ? getDailyCdText() : (c.isFreeNft ? '0 ⭐ • 5 друзів' : `${fmt(c.price)} ⭐`);
+        return `<button data-case-id="${c.id}" class="case-card ${c.shimmer ? 'shimmer-card' : ''} text-left rounded-3xl p-3.5 bg-gradient-to-br ${c.grad} border ${c.border} hover:scale-[1.02] active:scale-[0.97] transition shadow-lg">
+          <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-black/45 text-white border border-white/15">${c.badge}</span>
+          <div class="text-5xl text-center my-2.5 drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">${c.emoji}</div>
+          <div class="font-black text-sm text-white leading-tight">${c.name}</div>
+          <div class="mt-2 inline-flex items-center px-2.5 py-1 rounded-xl bg-black/45 border border-white/10 text-[11px] font-black ${c.price === 0 ? 'text-emerald-300' : 'text-amber-300'}">${priceLabel}</div>
+        </button>`;
+      }).join('');
+      document.querySelectorAll('.case-card').forEach((card) => card.addEventListener('click', () => {
+        const id = card.dataset.caseId;
+        if (id === 'daily_free') handleDailyCaseClick();
+        else openCaseModal(id);
+      }));
+    }
+
+    function getWeights(ids) {
+      const w = ids.map((id) => ({ common: 45, uncommon: 30, rare: 18, epic: 10, legendary: 5, mythic: 2 }[getItem(id).rarity] || 10));
+      return { w, sum: w.reduce((a, b) => a + b, 0) };
+    }
+
+    function openCaseModal(id) {
+      currentCase = CASES.find((c) => c.id === id);
+      if (!currentCase) return;
+      document.getElementById('caseModalTitle').textContent = currentCase.name;
+      document.getElementById('caseModalPrice').textContent = currentCase.isFreeNft ? '0 ⭐ (NFT за 5 друзів)' : (currentCase.price === 0 ? getDailyCdText() : `${fmt(currentCase.price)} ⭐`);
+      document.getElementById('spinCaseBtn').textContent = currentCase.price === 0 ? 'Крутити безкоштовно' : `Крутити за ${fmt(currentCase.price)} ⭐`;
+      document.getElementById('spinCaseBtn').disabled = false;
+
+      const { w, sum } = getWeights(currentCase.items);
+      document.getElementById('caseDropsList').innerHTML = currentCase.items.map((itemId, i) => {
+        const it = getItem(itemId);
+        return `<div class="rounded-xl p-2 bg-[#1a1f45] border rarity-${it.rarity} text-center relative">
+          <span class="text-[8px] font-mono text-slate-300 absolute top-1 right-1">${((w[i] / sum) * 100).toFixed(1)}%</span>
+          <div class="text-2xl my-1">${it.emoji}</div>
+          <div class="text-[10px] font-bold text-white truncate">${it.name}</div>
+          <div class="text-[10px] text-amber-300 font-semibold">${fmt(it.value)} ⭐</div>
+        </div>`;
+      }).join('');
+      buildStrip(currentCase.items);
+      document.getElementById('caseModal').classList.replace('hidden', 'flex');
+    }
+
+    function buildStrip(ids, winner = null) {
+      const strip = document.getElementById('rouletteStrip');
+      strip.style.transition = 'none'; strip.style.transform = 'translateX(0px)';
+      const WIN_INDEX = 36, html = [];
+      for (let i = 0; i < 48; i++) {
+        const it = i === WIN_INDEX && winner ? winner : getItem(ids[Math.floor(Math.random() * ids.length)]);
+        html.push(`<div class="shrink-0 w-[92px] h-[106px] rounded-2xl bg-[#1a1f45] border rarity-${it.rarity} flex flex-col items-center justify-center p-2">
+          <div class="text-3xl mb-1">${it.emoji}</div>
+          <div class="text-[10px] font-bold text-white truncate w-full text-center">${it.name}</div>
+          <div class="text-[9px] text-amber-300 font-mono mt-0.5">${fmt(it.value)} ⭐</div>
+        </div>`);
+      }
+      strip.innerHTML = html.join('');
+      return WIN_INDEX;
+    }
+
+    document.getElementById('spinCaseBtn').addEventListener('click', () => {
+      if (isSpinningCase || !currentCase) return;
+      if (currentCase.id === 'daily_free') {
+        if (!bothSubsDone()) { document.getElementById('caseModal').classList.replace('flex', 'hidden'); handleDailyCaseClick(); return; }
+        if (!isDailyAvail()) { showToast('Щоденний кейс на перезарядці (24г)!'); return; }
+        state.lastFreeCaseAt = Date.now();
+      } else if (currentCase.price > 0) {
+        if (state.balance < currentCase.price) { showToast('Недостатньо ⭐! Поповніть баланс.'); openDepositModal(); return; }
+        state.balance -= currentCase.price;
+        state.turnover += currentCase.price;
+      }
+
+      isSpinningCase = true; state.casesOpened += 1;
+      saveState(); updateHeaderAndStats(); renderCases();
+      document.getElementById('spinCaseBtn').disabled = true;
+      haptic('medium'); playBeep(600, 0.06);
+
+      const { w, sum } = getWeights(currentCase.items);
+      let r = Math.random() * sum, winId = currentCase.items[0];
+      for (let i = 0; i < currentCase.items.length; i++) { r -= w[i]; if (r <= 0) { winId = currentCase.items[i]; break; } }
+      const winner = getItem(winId);
+      lastWonEntry = { uid: genUid(), itemId: winner.id, serial: genSerial(), isPending: Boolean(currentCase.isFreeNft && state.referralsCount < 5) };
+
+      const WIN_INDEX = buildStrip(currentCase.items, winner);
+      const strip = document.getElementById('rouletteStrip');
+      const targetX = -(WIN_INDEX * 102 + 16 + 46 - strip.parentElement.clientWidth / 2 + (Math.random() - 0.5) * 34);
+      const dur = document.getElementById('fastSpinToggle').checked ? 1100 : 4000;
+
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        strip.style.transition = `transform ${dur}ms cubic-bezier(0.12, 0.85, 0.16, 1)`;
+        strip.style.transform = `translateX(${targetX}px)`;
+      }));
+
+      setTimeout(() => {
+        isSpinningCase = false; document.getElementById('spinCaseBtn').disabled = false;
+        haptic('success'); playBeep(860, 0.14, 'sine', 0.06);
+        spawnConfetti(); showWinModal(lastWonEntry, winner);
+      }, dur + 150);
+    });
+
+    function showWinModal(entry, item) {
+      document.getElementById('winItemEmoji').textContent = item.emoji;
+      document.getElementById('winItemName').textContent = item.name;
+      document.getElementById('winItemValue').textContent = `${fmt(item.value)} ⭐`;
+      document.getElementById('winItemSerial').textContent = `#${entry.serial}`;
+      document.getElementById('sellWinBtn').textContent = `Продати (+${fmt(item.value)} ⭐)`;
+      const tB = document.getElementById('winItemType');
+      tB.textContent = item.type; tB.className = `absolute top-2 left-2 text-[9px] font-bold px-1.5 py-0.5 rounded-md ${item.type === 'NFT' ? 'type-nft' : 'type-gift'}`;
+      const b = document.getElementById('winItemBadge');
+      b.textContent = RARITY_LABELS[item.rarity]; b.className = `text-[10px] font-bold px-2 py-0.5 rounded-full badge-${item.rarity}`;
+      document.getElementById('winItemCard').className = `mx-auto w-40 h-40 rounded-3xl border-2 flex flex-col items-center justify-center bg-[#181c40] p-3 relative rarity-${item.rarity}`;
+
+      if (entry.isPending) {
+        state.pendingNft.unshift({ uid: entry.uid, itemId: entry.itemId, serial: entry.serial });
+        saveState();
+        document.getElementById('winActionsNormal').classList.add('hidden');
+        document.getElementById('winActionsPending').classList.remove('hidden');
+        document.getElementById('winTitleLabel').textContent = 'NFT заблоковано (потрібно 5 друзів)';
+      } else {
+        document.getElementById('winActionsNormal').classList.remove('hidden');
+        document.getElementById('winActionsPending').classList.add('hidden');
+        document.getElementById('winTitleLabel').textContent = 'Вітаємо з дропом!';
+      }
+      document.getElementById('winModal').classList.replace('hidden', 'flex');
+    }
+
+    const closeWin = () => document.getElementById('winModal').classList.replace('flex', 'hidden');
+    document.getElementById('keepWinBtn').addEventListener('click', () => { if (lastWonEntry) { state.inventory.unshift({ uid: lastWonEntry.uid, itemId: lastWonEntry.itemId, serial: lastWonEntry.serial }); saveState(); updateHeaderAndStats(); showToast('Додано в інвентар!'); } closeWin(); });
+    document.getElementById('sellWinBtn').addEventListener('click', () => { if (lastWonEntry) { const it = getItem(lastWonEntry.itemId); state.balance += it.value; addTx({ kind: 'sell', title: `Продаж ${it.name}`, amount: `+${fmt(it.value)} ⭐`, status: 'Виконано' }); saveState(); updateHeaderAndStats(); showToast(`+${fmt(it.value)} ⭐`); } closeWin(); });
+    document.getElementById('goInviteFromWinBtn').addEventListener('click', () => { closeWin(); document.getElementById('caseModal').classList.replace('flex', 'hidden'); switchTab('bonuses'); });
+    document.getElementById('closeCaseModal').addEventListener('click', () => { if (!isSpinningCase) document.getElementById('caseModal').classList.replace('flex', 'hidden'); });
+
+    // =========================================================
+    // 6. UPGRADE (MOONUP GAUGE + BALANCE SLIDER)
+    // =========================================================
+    document.getElementById('upgSoundBtn').addEventListener('click', () => { state.soundEnabled = !state.soundEnabled; saveState(); showToast(state.soundEnabled ? 'Звук увімкнено' : 'Звук вимкнено'); });
+    document.getElementById('upgFastBtn').addEventListener('click', () => { state.fastMode = !state.fastMode; saveState(); showToast(state.fastMode ? 'Швидкий режим увімкнено' : 'Звичайний режим'); });
+
+    const getStakeVal = () => !upgradeStake ? 0 : (upgradeStake.type === 'stars' ? upgradeStake.amount : upgradeStake.item.value);
+    const getChance = () => {
+      const sv = getStakeVal(), tv = upgradeTarget ? upgradeTarget.value : 0;
+      return (!sv || !tv || tv <= sv) ? 0 : Math.max(1, Math.min(82, (sv / tv) * 94));
+    };
+
+    function updateUpgradeUI() {
+      const sp = document.getElementById('selectedStakePreview');
+      const tp = document.getElementById('selectedTargetPreview');
+      sp.innerHTML = upgradeStake
+        ? (upgradeStake.type === 'stars' ? `<span class="text-3xl mb-1">⭐</span><span class="text-xs font-black text-amber-300">${fmt(upgradeStake.amount)} ⭐</span>` : `<span class="text-3xl mb-1">${upgradeStake.item.emoji}</span><span class="text-xs font-bold text-white">${upgradeStake.item.name}</span><span class="text-[10px] text-amber-300">${fmt(upgradeStake.item.value)} ⭐</span>`)
+        : `<span class="text-amber-400 text-2xl font-black mb-1">⌄</span><span class="text-xs font-bold text-slate-200 leading-snug">Виберіть подарунки<br/>та/або баланс</span>`;
+      tp.innerHTML = upgradeTarget
+        ? `<span class="text-3xl mb-1">${upgradeTarget.emoji}</span><span class="text-xs font-bold text-white">${upgradeTarget.name}</span><span class="text-[10px] text-amber-300">${fmt(upgradeTarget.value)} ⭐</span>`
+        : `<span class="text-amber-400 text-2xl font-black mb-1">⌃</span><span class="text-xs font-bold text-slate-200 leading-snug">Виберіть подарунок<br/>для апгрейду</span>`;
+
+      const ch = getChance();
+      document.getElementById('upgradeWinArc').setAttribute('stroke-dasharray', `${(ch / 100) * (2 * Math.PI * 102)} ${2 * Math.PI * 102}`);
+      document.getElementById('upgradeChanceText').textContent = ch ? `${ch.toFixed(1)}%` : '0%';
+      document.getElementById('upgradeStatusText').textContent = ch ? `Множник x${(upgradeTarget.value / getStakeVal()).toFixed(2)}` : 'виберіть подарунки';
+      document.getElementById('spinUpgradeBtn').disabled = !ch;
+      document.getElementById('upgBtnSub').textContent = ch ? `Шанс перемоги: ${ch.toFixed(1)}%` : 'додайте подарунок або суму';
+      document.getElementById('upgBalanceVal').textContent = upgradeStake?.type === 'stars' ? fmt(upgradeStake.amount) : '0';
+    }
+
+    document.getElementById('upgBalanceSlider').addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      upgradeStake = val > 0 ? { type: 'stars', amount: val } : null;
+      updateUpgradeUI();
+    });
+    document.querySelectorAll('.bpct-btn').forEach((b) => b.addEventListener('click', () => {
+      const pct = Number(b.dataset.bpct);
+      const val = Math.floor(state.balance * (pct / 100));
+      document.getElementById('upgBalanceSlider').value = val;
+      upgradeStake = val > 0 ? { type: 'stars', amount: val } : null;
+      updateUpgradeUI();
+    }));
+    document.querySelectorAll('.mult-btn').forEach((b) => b.addEventListener('click', () => {
+      if (!upgradeStake) { showToast('Спочатку обери ставку або баланс!'); return; }
+      const desired = getStakeVal() * Number(b.dataset.mult);
+      const best = ITEM_POOL.filter((i) => i.value > getStakeVal()).sort((a, c) => Math.abs(a.value - desired) - Math.abs(c.value - desired))[0];
+      if (best) { upgradeTarget = best; updateUpgradeUI(); }
+    }));
+
+    document.getElementById('closeSelectModal').addEventListener('click', () => document.getElementById('selectModal').classList.replace('flex', 'hidden'));
+    document.getElementById('chooseStakeBtn').addEventListener('click', () => {
+      const body = document.getElementById('selectModalBody');
+      document.getElementById('selectModalTitle').textContent = 'Виберіть подарунок або баланс';
+      body.innerHTML = `<div class="grid grid-cols-3 gap-2">${[50, 150, 300].map((a) => `<button data-s="${a}" class="ss-btn p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/35 text-xs font-black text-amber-300">${a} ⭐</button>`).join('')}</div>`
+        + (state.inventory.length ? `<div class="grid grid-cols-2 gap-2">${state.inventory.map((e) => { const it = getItem(e.itemId); return `<button data-u="${e.uid}" class="si-btn p-2.5 rounded-xl bg-[#1a1f45] border rarity-${it.rarity} text-center"><div class="text-2xl">${it.emoji}</div><div class="text-[11px] font-bold text-white truncate">${it.name}</div><div class="text-[10px] text-amber-300">${fmt(it.value)} ⭐</div></button>`; }).join('')}</div>` : '');
+      body.querySelectorAll('.ss-btn').forEach((b) => b.addEventListener('click', () => { const a = Number(b.dataset.s); if (state.balance < a) { showToast('Недостатньо ⭐!'); return; } upgradeStake = { type: 'stars', amount: a }; document.getElementById('upgBalanceSlider').value = a; document.getElementById('selectModal').classList.replace('flex', 'hidden'); updateUpgradeUI(); }));
+      body.querySelectorAll('.si-btn').forEach((b) => b.addEventListener('click', () => { const e = state.inventory.find((x) => x.uid === b.dataset.u); if (!e) return; upgradeStake = { type: 'item', uid: e.uid, item: getItem(e.itemId) }; document.getElementById('selectModal').classList.replace('flex', 'hidden'); updateUpgradeUI(); }));
+      document.getElementById('selectModal').classList.replace('hidden', 'flex');
+    });
+
+    document.getElementById('chooseTargetBtn').addEventListener('click', () => {
+      const body = document.getElementById('selectModalBody');
+      document.getElementById('selectModalTitle').textContent = 'Виберіть подарунок для апгрейду';
+      body.innerHTML = `<div class="grid grid-cols-2 gap-2">${ITEM_POOL.filter((i) => i.value > getStakeVal()).map((it) => `<button data-t="${it.id}" class="ti-btn p-2.5 rounded-xl bg-[#1a1f45] border rarity-${it.rarity} text-center"><div class="text-2xl">${it.emoji}</div><div class="text-[11px] font-bold text-white truncate">${it.name}</div><div class="text-[10px] text-amber-300">${fmt(it.value)} ⭐</div></button>`).join('')}</div>`;
+      body.querySelectorAll('.ti-btn').forEach((b) => b.addEventListener('click', () => { upgradeTarget = getItem(b.dataset.t); document.getElementById('selectModal').classList.replace('flex', 'hidden'); updateUpgradeUI(); }));
+      document.getElementById('selectModal').classList.replace('hidden', 'flex');
+    });
+
+    document.getElementById('spinUpgradeBtn').addEventListener('click', () => {
+      if (isSpinningUpgrade || !upgradeStake || !upgradeTarget) return;
+      const ch = getChance(); if (!ch) return;
+      const sv = getStakeVal();
+      if (upgradeStake.type === 'stars') { if (state.balance < sv) return; state.balance -= sv; }
+      else { const idx = state.inventory.findIndex((x) => x.uid === upgradeStake.uid); if (idx === -1) return; state.inventory.splice(idx, 1); }
+      state.turnover += sv;
+      saveState(); updateHeaderAndStats(); isSpinningUpgrade = true;
+      document.getElementById('spinUpgradeBtn').disabled = true;
+
+      const win = Math.random() * 100 < ch;
+      const land = win ? Math.random() * Math.max(1, ch - 1) : ch + 1 + Math.random() * (98 - ch);
+      const dur = state.fastMode ? 1000 : 4000;
+      const wc = document.getElementById('upgradeWheelContainer');
+      wc.style.transition = `transform ${dur}ms cubic-bezier(0.12, 0.85, 0.16, 1)`;
+      wheelRotation = wheelRotation + 360 * 5 + (180 - (land / 100) * 360) - (wheelRotation % 360);
+      wc.style.transform = `rotate(${wheelRotation}deg)`;
+
+      setTimeout(() => {
+        isSpinningUpgrade = false;
+        if (win) {
+          state.inventory.unshift({ uid: genUid(), itemId: upgradeTarget.id, serial: genSerial() });
+          haptic('success'); spawnConfetti(); showToast(`ПЕРЕМОГА! Виграно ${upgradeTarget.name}`);
+        } else {
+          haptic('error');
+          const box = document.getElementById('upgradeCardBox'); box.classList.remove('shake-loss'); void box.offsetWidth; box.classList.add('shake-loss');
+          showToast('Програш 😔 Спробуйте ще!');
+        }
+        upgradeStake = null; document.getElementById('upgBalanceSlider').value = 0;
+        saveState(); updateHeaderAndStats(); updateUpgradeUI();
+      }, dur + 120);
+    });
+
+    // =========================================================
+    // 7. BONUSES (REFERRALS, FREE NFT 5/5, PROMO CODES)
+    // =========================================================
+    function renderBonuses() {
+      document.getElementById('bonusRefCount').textContent = state.referralsCount;
+      document.getElementById('bonusRefActive').textContent = Math.max(0, state.referralsCount);
+      document.getElementById('bonusRefEarned').textContent = state.referralEarned;
+      const prog = Math.min(5, state.referralsCount);
+      document.getElementById('freeNftProgressText').textContent = `${prog} / 5`;
+      document.getElementById('freeNftProgressBar').style.width = `${(prog / 5) * 100}%`;
+      document.getElementById('bonusPendingNftInfo').textContent = state.pendingNft.length
+        ? `Очікує розблокування: ${state.pendingNft.length} NFT (${getItem(state.pendingNft[0].itemId).name})`
+        : 'Крути Безкоштовний NFT Кейс та запроси 5 друзів щоб забрати!';
+    }
+
+    document.getElementById('copyRefBtn').addEventListener('click', () => {
+      document.getElementById('refLinkInput').select();
+      try { document.execCommand('copy'); } catch (e) {}
+      haptic('success'); showToast('Реферальне посилання скопійовано!');
+    });
+    document.getElementById('shareRefBtn').addEventListener('click', () => {
+      const link = document.getElementById('refLinkInput').value;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent('https://' + link)}&text=${encodeURIComponent('Заходь у Sp1nUp — крути кейси та забирай безкоштовні NFT!')}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl); else window.open(shareUrl, '_blank');
+    });
+
+    document.getElementById('demoAddFriendBtn').addEventListener('click', () => {
+      state.referralsCount += 1;
+      state.referralEarned += 1;
+      state.balance += 1;
+      addTx({ kind: 'deposit', title: 'Реферальна нагорода (+1 друг)', amount: '+1 ⭐', status: 'Зараховано' });
+      // Auto-unlock pending NFTs once 5 friends invited!
+      if (state.referralsCount >= 5 && state.pendingNft.length > 0) {
+        const unlocked = state.pendingNft.splice(0, state.pendingNft.length);
+        unlocked.forEach((p) => state.inventory.unshift(p));
+        spawnConfetti(); haptic('success');
+        showToast(`Ура! 5 друзів запрошено — ${unlocked.length} NFT перенесено в інвентар!`);
+      } else {
+        haptic('light'); showToast(`+1 друг (тест)! Запрошено: ${state.referralsCount} / 5`);
+      }
+      saveState(); updateHeaderAndStats(); renderBonuses(); renderPendingNfts();
+    });
+    document.getElementById('bonusOpenFreeNftBtn').addEventListener('click', () => openCaseModal('free_nft'));
+
+    document.getElementById('applyPromoBtn').addEventListener('click', () => {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      if (!code || !PROMO_CODES[code]) { showToast('Промокод не знайдено!'); return; }
+      if (state.usedPromos.includes(code)) { showToast('Цей промокод вже використано!'); return; }
+      const rew = PROMO_CODES[code];
+      state.usedPromos.push(code); state.balance += rew;
+      addTx({ kind: 'deposit', title: `Промокод ${code}`, amount: `+${rew} ⭐`, status: 'Зараховано' });
+      document.getElementById('promoInput').value = '';
+      saveState(); updateHeaderAndStats(); spawnConfetti(); haptic('success');
+      showToast(`Промокод ${code}: +${rew} ⭐!`);
+    });
+
+    // =========================================================
+    // 8. EARN (CHANNELS, STREAK, CLICKER)
+    // =========================================================
+    function renderEarn() {
+      document.querySelectorAll('.verify-ch-btn').forEach((b) => {
+        const key = b.dataset.ch;
+        if (state.subscribedChannels[key]) {
+          b.textContent = '✓ Підписано'; b.disabled = true;
+          b.className = 'verify-ch-btn py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-black';
+        }
+      });
+      const avail = Date.now() - state.lastStreakAt >= 24 * 3600 * 1000;
+      const d = state.streakDay;
+      document.getElementById('streakSubtitle').textContent = avail ? `День ${d + 1} з 7 • +${STREAK_REWARDS[d]} ⭐` : 'Бонус отримано!';
+      document.getElementById('claimStreakBtn').disabled = !avail;
+      document.getElementById('streakDaysGrid').innerHTML = STREAK_REWARDS.map((r, i) => `<div class="rounded-xl p-1.5 text-center border ${i < d ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : i === d && avail ? 'bg-amber-400/25 border-amber-400 text-amber-200' : 'bg-white/5 border-white/10 text-slate-400'}"><div class="text-[8px] font-bold">Д${i + 1}</div><div class="text-[9px] font-mono font-black">+${r}</div></div>`).join('');
+    }
+
+    document.querySelectorAll('.verify-ch-btn').forEach((b) => b.addEventListener('click', () => {
+      const key = b.dataset.ch;
+      if (state.subscribedChannels[key]) return;
+      state.subscribedChannels[key] = true;
+      state.balance += 15;
+      addTx({ kind: 'deposit', title: `Підписка @${key === 'live' ? 'sp1nUPLIVE' : 'sp1nupNEWS'}`, amount: '+15 ⭐', status: 'Зараховано' });
+      saveState(); updateHeaderAndStats(); renderEarn(); renderCases();
+      haptic('success'); showToast('Підписку підтверджено! +15 ⭐');
+    }));
+
+    document.getElementById('claimStreakBtn').addEventListener('click', () => {
+      if (Date.now() - state.lastStreakAt < 24 * 3600 * 1000) return;
+      const rew = STREAK_REWARDS[state.streakDay];
+      state.balance += rew; state.lastStreakAt = Date.now(); state.streakDay = (state.streakDay + 1) % 7;
+      addTx({ kind: 'deposit', title: 'Щоденний стрік', amount: `+${rew} ⭐`, status: 'Зараховано' });
+      saveState(); updateHeaderAndStats(); renderEarn(); spawnConfetti(); showToast(`+${rew} ⭐!`);
+    });
+
+    const tapClick = () => { state.balance += 1; saveState(); updateHeaderAndStats(); playBeep(720, 0.03); haptic('light'); };
+    document.getElementById('demoClickerBtn').addEventListener('click', tapClick);
+    document.getElementById('demoClickerCircle').addEventListener('click', tapClick);
+
+    // =========================================================
+    // 9. DEPOSIT, INVENTORY, PENDING NFTS, WITHDRAW & HISTORY
+    // =========================================================
+    function openDepositModal() { updateDepositSummary(); document.getElementById('depositModal').classList.replace('hidden', 'flex'); }
+    document.getElementById('openDepositBtn').addEventListener('click', openDepositModal);
+    document.getElementById('closeDepositModal').addEventListener('click', () => document.getElementById('depositModal').classList.replace('flex', 'hidden'));
+    document.querySelectorAll('.dep-preset').forEach((b) => b.addEventListener('click', () => { document.getElementById('customDepositInput').value = b.dataset.preset; updateDepositSummary(); }));
+    document.getElementById('customDepositInput').addEventListener('input', updateDepositSummary);
+
+    function calcDep() {
+      const base = Math.max(0, Math.floor(Number(document.getElementById('customDepositInput').value) || 0));
+      const pct = base >= 1000 ? 10 : (base >= 500 ? 5 : 0);
+      const bonus = Math.floor(base * (pct / 100));
+      return { base, pct, bonus, total: base + bonus };
+    }
+    function updateDepositSummary() {
+      const { base, pct, bonus, total } = calcDep();
+      document.getElementById('depPaySummary').textContent = `${fmt(base)} ⭐`;
+      document.getElementById('depBonusSummary').textContent = bonus > 0 ? `+${fmt(bonus)} ⭐ (+${pct}%)` : '0 ⭐';
+      document.getElementById('depTotalSummary').textContent = `${fmt(total)} ⭐`;
+      document.getElementById('confirmDepositBtn').textContent = `Оплатити ${fmt(base)} ⭐`;
+    }
+
+    document.getElementById('confirmDepositBtn').addEventListener('click', async () => {
+      const { base, total } = calcDep(); if (base < 10) return;
+      if (state.liveMode && state.apiUrl && tg?.openInvoice) {
+        try {
+          const res = await fetch(`${state.apiUrl}/api/create-invoice`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: getUserId(), amount: base }) });
+          const { invoice_url } = await res.json();
+          tg.openInvoice(invoice_url, (status) => { if (status === 'paid') { state.balance += total; addTx({ kind: 'deposit', title: 'Telegram Stars (LIVE)', amount: `+${fmt(total)} ⭐`, status: 'Зараховано' }); saveState(); updateHeaderAndStats(); renderHistory(); showToast(`Оплату підтверджено! +${fmt(total)} ⭐`); } });
+          document.getElementById('depositModal').classList.replace('flex', 'hidden'); return;
+        } catch (e) { showToast(`Помилка LIVE: ${e.message}`); return; }
+      }
+      state.balance += total;
+      addTx({ kind: 'deposit', title: 'Поповнення ⭐ (DEMO)', amount: `+${fmt(total)} ⭐`, status: 'Зараховано' });
+      saveState(); updateHeaderAndStats(); renderHistory(); spawnConfetti(); showToast(`DEMO: +${fmt(total)} ⭐`);
+      document.getElementById('depositModal').classList.replace('flex', 'hidden');
+    });
+
+    function renderPendingNfts() {
+      const sec = document.getElementById('pendingNftSection');
+      if (!state.pendingNft.length) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      document.getElementById('pendingNftList').innerHTML = state.pendingNft.map((p) => {
+        const it = getItem(p.itemId);
+        return `<div class="glass rounded-2xl p-3 flex items-center justify-between border border-amber-400/40">
+          <div class="flex items-center gap-2.5"><span class="text-2xl">${it.emoji}</span><div><div class="text-xs font-black text-white">${it.name} #${p.serial}</div><div class="text-[10px] text-amber-300">Потрібно друзів: ${state.referralsCount} / 5</div></div></div>
+          <button onclick="switchTab('bonuses')" class="px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-200 text-[10px] font-bold">Запросити</button>
+        </div>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('.inv-filter-btn').forEach((b) => b.addEventListener('click', () => {
+      invFilter = b.dataset.invFilter;
+      document.querySelectorAll('.inv-filter-btn').forEach((x) => x.className = 'inv-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10');
+      b.className = 'inv-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-purple-500/35 text-white border border-purple-400/50';
+      renderInventory();
+    }));
+
+    function renderInventory() {
+      const list = state.inventory.filter((e) => invFilter === 'all' || getItem(e.itemId).type === invFilter);
+      document.getElementById('sellAllBtn').disabled = !state.inventory.length;
+      document.getElementById('inventoryGrid').innerHTML = !list.length
+        ? `<div class="col-span-2 glass rounded-2xl p-5 text-center text-xs text-slate-400">Порожньо 🎒</div>`
+        : list.map((e) => {
+            const it = getItem(e.itemId);
+            return `<div class="glass rounded-2xl p-3 border rarity-${it.rarity} flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-1"><span class="text-[8px] font-bold px-1.5 py-0.5 rounded-md ${it.type === 'NFT' ? 'type-nft' : 'type-gift'}">${it.type}</span><span class="text-[9px] font-mono text-slate-400">#${e.serial}</span></div>
+              <div class="text-4xl text-center my-2">${it.emoji}</div>
+              <div class="text-xs font-bold text-white text-center truncate">${it.name}</div>
+              <div class="text-[11px] font-bold text-amber-300 text-center mb-2">${fmt(it.value)} ⭐</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button data-s="${e.uid}" class="inv-sell py-1.5 rounded-lg bg-white/10 text-[10px] font-bold text-slate-200">Продати</button>
+                <button data-w="${e.uid}" class="inv-wd py-1.5 rounded-lg bg-purple-500/25 border border-purple-400/35 text-[10px] font-bold text-purple-200">Вивести</button>
+              </div>
+            </div>`;
+          }).join('');
+      document.querySelectorAll('.inv-sell').forEach((b) => b.addEventListener('click', () => {
+        const idx = state.inventory.findIndex((x) => x.uid === b.dataset.s); if (idx === -1) return;
+        const it = getItem(state.inventory.splice(idx, 1)[0].itemId);
+        state.balance += it.value; addTx({ kind: 'sell', title: `Продаж ${it.name}`, amount: `+${fmt(it.value)} ⭐`, status: 'Виконано' });
+        saveState(); updateHeaderAndStats(); renderInventory(); renderHistory(); showToast(`+${fmt(it.value)} ⭐`);
+      }));
+      document.querySelectorAll('.inv-wd').forEach((b) => b.addEventListener('click', () => openWithdrawModal(b.dataset.w)));
+    }
+
+    document.getElementById('sellAllBtn').addEventListener('click', () => {
+      if (!state.inventory.length) return;
+      const tot = state.inventory.reduce((s, e) => s + getItem(e.itemId).value, 0);
+      state.inventory = []; state.balance += tot;
+      addTx({ kind: 'sell', title: 'Продаж усього інвентаря', amount: `+${fmt(tot)} ⭐`, status: 'Виконано' });
+      saveState(); updateHeaderAndStats(); renderInventory(); renderHistory(); showToast(`+${fmt(tot)} ⭐`);
+    });
+
+    function openWithdrawModal(uid) {
+      const entry = state.inventory.find((x) => x.uid === uid); if (!entry) return;
+      wdSelectedUid = entry.uid; const it = getItem(entry.itemId);
+      document.getElementById('withdrawItemPreview').innerHTML = `<div class="text-3xl">${it.emoji}</div><div><div class="text-xs font-black text-white">${it.name}</div><div class="text-[10px] font-mono text-slate-400">#${entry.serial} • ${fmt(it.value)} ⭐</div></div>`;
+      setWdTab('tg'); document.getElementById('withdrawModal').classList.replace('hidden', 'flex');
+    }
+    function setWdTab(tab) {
+      wdTab = tab;
+      document.querySelectorAll('.wd-tab-btn').forEach((b) => b.className = b.dataset.wdTab === tab ? 'wd-tab-btn py-2 rounded-xl text-xs font-bold bg-purple-500/35 text-white border border-purple-400/50' : 'wd-tab-btn py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10');
+      document.getElementById('wdAddressInput').value = tab === 'tg' ? getTgUsername() : '';
+      document.getElementById('wdAddressInput').placeholder = tab === 'tg' ? '@username' : 'UQ... або EQ...';
+    }
+    document.querySelectorAll('.wd-tab-btn').forEach((b) => b.addEventListener('click', () => setWdTab(b.dataset.wdTab)));
+    document.getElementById('closeWithdrawModal').addEventListener('click', () => document.getElementById('withdrawModal').classList.replace('flex', 'hidden'));
+    document.getElementById('confirmWithdrawBtn').addEventListener('click', () => {
+      const addr = document.getElementById('wdAddressInput').value.trim();
+      if (wdTab === 'tg' && !/^@[a-zA-Z0-9_]{4,}$/.test(addr)) { showToast('Введіть коректний @username'); return; }
+      if (wdTab === 'ton' && !/^(UQ|EQ)[a-zA-Z0-9_-]{20,}$/.test(addr)) { showToast('Введіть коректну TON-адресу'); return; }
+      const idx = state.inventory.findIndex((x) => x.uid === wdSelectedUid); if (idx === -1) return;
+      const entry = state.inventory.splice(idx, 1)[0]; const it = getItem(entry.itemId); const txId = genTxId();
+      state.transactions.unshift({ id: txId, kind: 'withdraw', title: `Вивід ${it.name} #${entry.serial}`, amount: addr.length > 14 ? addr.slice(0, 7) + '…' + addr.slice(-4) : addr, status: 'В обробці', time: nowTime() });
+      saveState(); updateHeaderAndStats(); renderInventory(); renderHistory(); showToast(`Заявку ${txId} створено!`);
+      document.getElementById('withdrawModal').classList.replace('flex', 'hidden');
+    });
+
+    function renderHistory() {
+      document.getElementById('txCount').textContent = state.transactions.length;
+      document.getElementById('historyList').innerHTML = !state.transactions.length
+        ? `<div class="glass rounded-2xl p-4 text-center text-xs text-slate-400">Історія порожня</div>`
+        : state.transactions.map((tx) => `<div class="glass rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-sm shrink-0">${tx.kind === 'withdraw' ? '📤' : tx.kind === 'sell' ? '💰' : '⭐'}</div><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${tx.title}</div><div class="text-[10px] font-mono text-slate-400">${tx.id} • ${tx.time}</div></div></div>
+            <div class="text-right shrink-0"><div class="text-xs font-bold text-amber-300">${tx.amount}</div><span class="text-[9px] font-bold text-emerald-300">${tx.status}</span></div>
+          </div>`).join('');
+    }
+
+    // INIT
+    initUser(); updateHeaderAndStats(); renderTicker(); renderCases(); renderBonuses(); renderEarn(); renderInventory(); renderHistory(); renderPendingNfts(); updateUpgradeUI();
+  </script>
+</body>
+</html>
