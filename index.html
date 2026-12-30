@@ -1,0 +1,1001 @@
+/* Sp1nUp game engine */
+(function () {
+  const {
+    ITEM_POOL, CASES, art, boxArt, weightOf, RARITY_LABELS,
+    PROMO_CODES, STREAK_REWARDS, SUPPORT_BOT_URL, tg,
+  } = window;
+  const $ = (id) => document.getElementById(id);
+  const on = (id, ev, fn) => {
+    const el = typeof id === "string" ? $(id) : id;
+    if (el) el.addEventListener(ev, fn);
+  };
+  const text = (id, value) => {
+    const el = $(id);
+    if (el) el.textContent = value;
+  };
+
+  function show(id) {
+    const el = typeof id === "string" ? $(id) : id;
+    if (!el) return;
+    el.style.display = "flex";
+    el.classList.remove("hidden");
+    el.classList.add("flex");
+  }
+  function hide(id) {
+    const el = typeof id === "string" ? $(id) : id;
+    if (!el) return;
+    el.style.display = "";
+    el.classList.remove("flex");
+    el.classList.add("hidden");
+  }
+
+  const DAY = 24 * 3600 * 1000;
+  const STORAGE_KEY = "sp1nup_cosmic_v6";
+  const DEFAULT_STATE = {
+    balance: 5,
+    turnover: 0,
+    casesOpened: 0,
+    referralsCount: 0,
+    referralEarned: 0,
+    subscribedChannels: { live: false, news: false },
+    lastFreeCaseAt: 0,
+    streakDay: 0,
+    lastStreakAt: 0,
+    soundEnabled: true,
+    fastMode: false,
+    liveMode: false,
+    apiUrl: "",
+    usedPromos: [],
+    freeNftUsed: false,
+    pendingNft: [],
+    inventory: [
+      { uid: "init_1", itemId: "toy_bear", serial: "0412" },
+      { uid: "init_2", itemId: "santa", serial: "0891" },
+    ],
+    transactions: [
+      { id: "SP-100001", kind: "deposit", title: "Вітальний бонус ⭐", amount: "+5 ⭐", status: "Зараховано", time: "Щойно" },
+    ],
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      const saved = JSON.parse(raw);
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...saved,
+        subscribedChannels: { ...DEFAULT_STATE.subscribedChannels, ...(saved.subscribedChannels || {}) },
+        inventory: Array.isArray(saved.inventory) ? saved.inventory : structuredClone(DEFAULT_STATE.inventory),
+        transactions: Array.isArray(saved.transactions) ? saved.transactions : [],
+        pendingNft: Array.isArray(saved.pendingNft) ? saved.pendingNft : [],
+        usedPromos: Array.isArray(saved.usedPromos) ? saved.usedPromos : [],
+      };
+    } catch (e) {
+      return structuredClone(DEFAULT_STATE);
+    }
+  }
+
+  const state = loadState();
+  if (!Number.isFinite(state.balance)) state.balance = 5;
+
+  let caseFilter = "all";
+  let invFilter = "all";
+  let currentCase = null;
+  let isSpinningCase = false;
+  let lastWonEntry = null;
+  let upgradeTarget = null;
+  let wheelRotation = 0;
+  let isSpinningUpgrade = false;
+  let stakeUids = [];
+  let stakeStars = 0;
+  let wdTab = "tg";
+  let wdSelectedUid = null;
+  let toastTimer = null;
+
+  const getItem = (id) => ITEM_POOL.find((i) => i.id === id) || null;
+  const fmt = (n) => Number(n || 0).toLocaleString("uk-UA");
+  const genUid = () => "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  const genSerial = () => String(Math.floor(100 + Math.random() * 9899)).padStart(4, "0");
+  const genTxId = () => "SP-" + Math.floor(100000 + Math.random() * 899999);
+  const nowTime = () => new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+  const getTgUser = () => tg?.initDataUnsafe?.user || null;
+  const getTgUsername = () => (getTgUser()?.username ? "@" + getTgUser().username : "@sp1nUp_user");
+
+  function syncSound() { window.__sp1nSound = !!state.soundEnabled; }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function addTx(tx) {
+    state.transactions.unshift({ id: genTxId(), time: nowTime(), ...tx });
+    if (state.transactions.length > 35) state.transactions.length = 35;
+  }
+  function showToast(msg) {
+    const el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+  }
+  window.showToast = showToast;
+
+  function spawnConfetti() {
+    const colors = ["#8b5cf6", "#fbbf24", "#10b981", "#38bdf8", "#f43f5e"];
+    for (let i = 0; i < 36; i++) {
+      const p = document.createElement("div");
+      p.className = "confetti-piece";
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.backgroundColor = colors[i % colors.length];
+      p.style.animationDuration = 1.4 + Math.random() * 1.4 + "s";
+      p.style.borderRadius = Math.random() > 0.5 ? "50%" : "3px";
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 3000);
+    }
+  }
+
+  function refreshHeader() {
+    text("headerStars", fmt(state.balance));
+    text("profileBalance", fmt(state.balance));
+    text("statTurnover", fmt(state.turnover));
+    text("statCasesOpened", fmt(state.casesOpened));
+    text("statRefCount", fmt(state.referralsCount));
+    text("statRefEarned", fmt(state.referralEarned));
+    text("invCount", String(state.inventory.length));
+    text("upgBalanceMax", fmt(state.balance));
+    const slider = $("upgBalanceSlider");
+    if (slider) slider.max = String(Math.max(0, state.balance));
+  }
+  function commit() { saveState(); refreshHeader(); }
+
+  function switchTab(target) {
+    haptic("light");
+    playBeep(500, 0.03);
+    document.querySelectorAll(".tab-content").forEach((s) => s.classList.add("hidden"));
+    const pane = $("tab-" + target);
+    if (pane) pane.classList.remove("hidden");
+    document.querySelectorAll("nav .nav-btn").forEach((b) => {
+      const onTab = b.dataset.tab === target;
+      b.classList.toggle("active", onTab);
+      if (b.classList.contains("center-upgrade-btn")) return;
+      b.classList.toggle("text-purple-300", onTab);
+      b.classList.toggle("text-slate-400", !onTab);
+    });
+    if (target === "profile") { renderInventory(); renderHistory(); renderPendingNfts(); }
+    if (target === "bonuses") renderBonuses();
+    if (target === "earn") renderEarn();
+    if (target === "upgrade") updateUpgradeUI();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  window.switchTab = switchTab;
+
+  function initUser() {
+    const u = getTgUser();
+    if (u) {
+      const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Гравець";
+      text("userName", name);
+      text("userHandle", u.username ? "@" + u.username : "ID: " + u.id);
+      text("userTgId", "ID: " + u.id);
+      const link = $("refLinkInput");
+      if (link) link.value = "t.me/sp1nUp_bot?start=ref_" + u.id;
+      const letter = name.charAt(0).toUpperCase();
+      ["userAvatar", "headerAvatarBtn"].forEach((id) => {
+        const el = $(id);
+        if (!el) return;
+        if (u.photo_url) el.innerHTML = '<img src="' + u.photo_url + '" class="w-full h-full object-cover" alt="" />';
+        else el.textContent = letter;
+      });
+    }
+    const support = $("supportBotLink");
+    if (support) support.href = SUPPORT_BOT_URL;
+  }
+  function openSupportModal() { show("supportModal"); }
+  window.openSupportModal = openSupportModal;
+
+  function renderTicker() {
+    const host = $("liveTicker");
+    if (!host) return;
+    const cards = [];
+    for (let i = 0; i < 12; i++) {
+      const it = ITEM_POOL[Math.floor(Math.random() * ITEM_POOL.length)];
+      cards.push(
+        '<div class="glass rounded-2xl px-2.5 py-1.5 flex items-center gap-2 shrink-0 border border-white/10">' +
+          art(it, "w-8 h-8") +
+          '<div class="leading-tight"><div class="text-[10px] font-bold text-slate-200">' + it.name +
+          '</div><div class="text-[10px] font-mono text-emerald-400 font-bold">' + fmt(it.value) + " ⭐</div></div></div>"
+      );
+    }
+    host.innerHTML = cards.join("") + cards.join("");
+  }
+
+  const bothSubsDone = () => state.subscribedChannels.live && state.subscribedChannels.news;
+  const isDailyAvail = () => Date.now() - state.lastFreeCaseAt >= DAY;
+
+  function getDailyCdText() {
+    const left = DAY - (Date.now() - state.lastFreeCaseAt);
+    if (left <= 0) return bothSubsDone() ? "Безкоштовно" : "Підписка";
+    return "⏳ " + Math.floor(left / 3600000) + "г " + Math.floor((left % 3600000) / 60000) + "хв";
+  }
+  function handleDailyCaseClick() {
+    if (!bothSubsDone()) {
+      text("subStatusLive", state.subscribedChannels.live ? "✓ Підписано" : "Відкрити ›");
+      text("subStatusNews", state.subscribedChannels.news ? "✓ Підписано" : "Відкрити ›");
+      show("subGateModal");
+      return;
+    }
+    openCaseModal("daily_free");
+  }
+  window.handleDailyCaseClick = handleDailyCaseClick;
+
+  function renderCases() {
+    const list = CASES.filter((c) => caseFilter === "all" || c.cat === caseFilter);
+    text("casesCountLabel", list.length + " шт.");
+    const grid = $("casesGrid");
+    if (!grid) return;
+    grid.innerHTML = list.map((c) => {
+      const priceLabel = c.id === "daily_free" ? getDailyCdText() : (c.isFreeNft ? "0 ⭐, 5 друзів" : fmt(c.price) + " ⭐");
+      return '<button data-case-id="' + c.id + '" class="case-card rounded-3xl p-3 text-center relative overflow-hidden" style="--c:' + c.c1 + '">' +
+        boxArt(c) +
+        '<div class="font-black text-sm text-white mt-2 mb-1">' + c.name + "</div>" +
+        '<div class="inline-block px-3 py-1 rounded-full bg-gradient-to-r from-purple-600 to-indigo-500 text-[11px] font-black text-white shadow">' +
+        priceLabel + "</div></button>";
+    }).join("");
+    grid.querySelectorAll(".case-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const id = card.dataset.caseId;
+        if (id === "daily_free") handleDailyCaseClick();
+        else openCaseModal(id);
+      });
+    });
+  }
+
+  function getWeights(ids) {
+    const w = ids.map(weightOf);
+    return { w, sum: w.reduce((a, b) => a + b, 0) };
+  }
+  function pickWeighted(ids) {
+    const { w, sum } = getWeights(ids);
+    let r = Math.random() * sum;
+    for (let i = 0; i < ids.length; i++) {
+      r -= w[i];
+      if (r <= 0) return ids[i];
+    }
+    return ids[0];
+  }
+
+  function openCaseModal(id) {
+    currentCase = CASES.find((c) => c.id === id) || null;
+    if (!currentCase) return;
+    text("caseModalTitle", currentCase.name);
+    text("caseModalPrice", currentCase.isFreeNft ? "0 ⭐ (NFT за 5 друзів)" : (currentCase.price === 0 ? getDailyCdText() : fmt(currentCase.price) + " ⭐"));
+    const spinBtn = $("spinCaseBtn");
+    if (spinBtn) {
+      spinBtn.textContent = currentCase.price === 0 ? "Крутити безкоштовно" : "Крутити за " + fmt(currentCase.price) + " ⭐";
+      spinBtn.disabled = false;
+    }
+    const { w, sum } = getWeights(currentCase.items);
+    const drops = $("caseDropsList");
+    if (drops) {
+      drops.innerHTML = currentCase.items.map((itemId, i) => {
+        const it = getItem(itemId);
+        if (!it) return "";
+        return '<div class="rounded-xl p-2 bg-[#1a1f45] border rarity-' + it.rarity + ' text-center relative">' +
+          '<span class="text-[8px] font-mono text-slate-300 absolute top-1 right-1">' + ((w[i] / sum) * 100).toFixed(1) + "%</span>" +
+          art(it, "w-12 h-12 text-2xl my-1") +
+          '<div class="text-[10px] font-bold text-white truncate">' + it.name + "</div>" +
+          '<div class="text-[10px] text-amber-300 font-semibold">' + fmt(it.value) + " ⭐</div></div>";
+      }).join("");
+    }
+    buildStrip(currentCase.items);
+    show("caseModal");
+  }
+  window.openCaseModal = openCaseModal;
+
+  function buildStrip(ids, winner) {
+    const strip = $("rouletteStrip");
+    if (!strip) return 36;
+    strip.style.transition = "none";
+    strip.style.transform = "translateX(0px)";
+    const WIN_INDEX = 36;
+    const html = [];
+    for (let i = 0; i < 48; i++) {
+      const it = i === WIN_INDEX && winner ? winner : getItem(ids[Math.floor(Math.random() * ids.length)]);
+      if (!it) continue;
+      html.push(
+        '<div class="shrink-0 w-[92px] h-[106px] rounded-2xl bg-[#1a1f45] border rarity-' + it.rarity + ' flex flex-col items-center justify-center p-2">' +
+          art(it, "w-14 h-14 text-3xl mb-1") +
+          '<div class="text-[10px] font-bold text-white truncate w-full text-center">' + it.name + "</div>" +
+          '<div class="text-[9px] text-amber-300 font-mono mt-0.5">' + fmt(it.value) + " ⭐</div></div>"
+      );
+    }
+    strip.innerHTML = html.join("");
+    return WIN_INDEX;
+  }
+
+  function spinCase() {
+    if (isSpinningCase || !currentCase) return;
+    if (currentCase.id === "daily_free") {
+      if (!bothSubsDone()) { hide("caseModal"); handleDailyCaseClick(); return; }
+      if (!isDailyAvail()) { showToast("Щоденний кейс на перезарядці (24г)!"); return; }
+      state.lastFreeCaseAt = Date.now();
+    } else if (currentCase.isFreeNft) {
+      if (state.freeNftUsed) {
+        showToast(state.pendingNft.length ? "Приз чекає: запроси 5 друзів" : "Безкоштовний NFT уже отримано");
+        return;
+      }
+      state.freeNftUsed = true;
+    } else if (currentCase.price > 0) {
+      if (state.balance < currentCase.price) {
+        showToast("Недостатньо ⭐! Поповніть баланс.");
+        openDepositModal();
+        return;
+      }
+      state.balance -= currentCase.price;
+      state.turnover += currentCase.price;
+    }
+    isSpinningCase = true;
+    state.casesOpened += 1;
+    commit();
+    renderCases();
+    const spinBtn = $("spinCaseBtn");
+    if (spinBtn) spinBtn.disabled = true;
+    haptic("medium");
+    playBeep(600, 0.06);
+    const winner = getItem(pickWeighted(currentCase.items));
+    if (!winner) { isSpinningCase = false; if (spinBtn) spinBtn.disabled = false; return; }
+    const pending = Boolean(currentCase.isFreeNft && state.referralsCount < 5);
+    lastWonEntry = { uid: genUid(), itemId: winner.id, serial: genSerial(), isPending: pending };
+    const winIndex = buildStrip(currentCase.items, winner);
+    const strip = $("rouletteStrip");
+    const viewport = strip ? strip.parentElement.clientWidth : 300;
+    const pitch = 102;
+    const jitter = (Math.random() - 0.5) * 34;
+    const targetX = -(winIndex * pitch + 16 + 46 - viewport / 2 + jitter);
+    const dur = $("fastSpinToggle")?.checked ? 1100 : 4000;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!strip) return;
+      strip.style.transition = "transform " + dur + "ms cubic-bezier(0.12, 0.85, 0.16, 1)";
+      strip.style.transform = "translateX(" + targetX + "px)";
+    }));
+    setTimeout(() => {
+      isSpinningCase = false;
+      if (spinBtn) spinBtn.disabled = false;
+      haptic("success");
+      playBeep(860, 0.14, "sine", 0.06);
+      spawnConfetti();
+      showWinModal(lastWonEntry, winner);
+    }, dur + 150);
+  }
+
+  function showWinModal(entry, item) {
+    const emoji = $("winItemEmoji");
+    if (emoji) emoji.innerHTML = art(item, "w-16 h-16 text-4xl");
+    text("winItemName", item.name);
+    text("winItemValue", fmt(item.value) + " ⭐");
+    text("winItemSerial", "#" + entry.serial);
+    const sell = $("sellWinBtn");
+    if (sell) sell.textContent = "Продати (+" + fmt(item.value) + " ⭐)";
+    const typeEl = $("winItemType");
+    if (typeEl) {
+      typeEl.textContent = item.type;
+      typeEl.className = "absolute top-2 left-2 text-[9px] font-bold px-1.5 py-0.5 rounded-md " + (item.type === "NFT" ? "type-nft" : "type-gift");
+    }
+    const badge = $("winItemBadge");
+    if (badge) {
+      badge.textContent = RARITY_LABELS[item.rarity] || item.rarity;
+      badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full badge-" + item.rarity;
+    }
+    const card = $("winItemCard");
+    if (card) card.className = "mx-auto w-40 h-40 rounded-3xl border-2 flex flex-col items-center justify-center bg-[#181c40] p-3 relative rarity-" + item.rarity;
+    if (entry.isPending) {
+      state.pendingNft.unshift({ uid: entry.uid, itemId: entry.itemId, serial: entry.serial });
+      saveState();
+      $("winActionsNormal")?.classList.add("hidden");
+      $("winActionsPending")?.classList.remove("hidden");
+      text("winTitleLabel", "NFT заблоковано (потрібно 5 друзів)");
+    } else {
+      $("winActionsNormal")?.classList.remove("hidden");
+      $("winActionsPending")?.classList.add("hidden");
+      text("winTitleLabel", "Вітаємо з дропом!");
+    }
+    show("winModal");
+  }
+  function closeWin() { hide("winModal"); }
+  function takeWonItem() {
+    const entry = lastWonEntry;
+    if (!entry || entry.isPending) return null;
+    const row = { uid: entry.uid, itemId: entry.itemId, serial: entry.serial };
+    state.inventory.unshift(row);
+    lastWonEntry = null;
+    commit();
+    return row;
+  }
+
+  const stakeItems = () => state.inventory.filter((e) => stakeUids.includes(e.uid) && getItem(e.itemId));
+  const getStakeVal = () => stakeStars + stakeItems().reduce((n, e) => n + getItem(e.itemId).value, 0);
+  function getChance() {
+    const sv = getStakeVal();
+    const tv = upgradeTarget ? upgradeTarget.value : 0;
+    if (!sv || tv <= sv) return 0;
+    return Math.min(82, (sv / tv) * 94);
+  }
+  function updateUpgradeUI() {
+    stakeStars = Math.min(stakeStars, state.balance);
+    const sv = getStakeVal();
+    const items = stakeItems();
+    if (upgradeTarget && upgradeTarget.value <= sv) upgradeTarget = null;
+    const stakePrev = $("selectedStakePreview");
+    if (stakePrev) {
+      stakePrev.innerHTML = sv
+        ? '<div class="flex justify-center gap-1">' + (items.slice(0, 3).map((e) => art(getItem(e.itemId), "w-10 h-10 text-xl")).join("") || '<span class="text-3xl">⭐</span>') + '</div><span class="text-xs font-black text-amber-300 mt-1">' + fmt(sv) + " ⭐</span>"
+        : '<span class="text-xs font-bold text-slate-200">Обери подарунки<br>та/або баланс</span>';
+    }
+    const targetPrev = $("selectedTargetPreview");
+    if (targetPrev) {
+      targetPrev.innerHTML = upgradeTarget
+        ? art(upgradeTarget, "w-12 h-12 text-2xl") + '<span class="text-xs font-bold text-white">' + upgradeTarget.name + "</span>" + '<span class="text-[10px] text-amber-300">' + fmt(upgradeTarget.value) + " ⭐</span>"
+        : '<span class="text-xs font-bold text-slate-200">Обери подарунок<br>для апгрейду</span>';
+    }
+    const ch = getChance();
+    const arc = $("upgradeWinArc");
+    if (arc) {
+      const len = 2 * Math.PI * 102;
+      arc.setAttribute("stroke-dasharray", (ch / 100) * len + " " + len);
+    }
+    text("upgradeChanceText", ch ? ch.toFixed(ch < 1 ? 2 : 1) + "%" : "0%");
+    text("upgradeStatusText", ch ? "x" + (upgradeTarget.value / sv).toFixed(2) : "виберіть подарунки");
+    const btn = $("spinUpgradeBtn");
+    if (btn) {
+      btn.disabled = isSpinningUpgrade;
+      btn.style.opacity = !ch || isSpinningUpgrade ? "0.45" : "1";
+    }
+    text("upgBtnSub", ch ? "Шанс: " + ch.toFixed(2) + "%" : "обери ставку і дорожчий приз");
+    text("upgBalanceVal", fmt(stakeStars));
+    const slider = $("upgBalanceSlider");
+    if (slider) slider.value = String(stakeStars);
+  }
+  function setStars(v) {
+    if (isSpinningUpgrade) return;
+    stakeStars = Math.max(0, Math.min(state.balance, Math.floor(Number(v) || 0)));
+    updateUpgradeUI();
+  }
+  function itemTile(attr, it, onFlag) {
+    return '<button ' + attr + ' class="p-2 rounded-xl bg-[#1a1f45] border rarity-' + it.rarity + (onFlag ? " ring-2 ring-emerald-400" : "") + '">' +
+      art(it, "w-12 h-12 text-2xl") +
+      '<div class="text-[11px] font-bold text-white truncate">' + it.name + "</div>" +
+      '<div class="text-[10px] text-amber-300">' + fmt(it.value) + " ⭐</div></button>";
+  }
+  function openStakePicker() {
+    text("selectModalTitle", "Що ставимо (можна кілька)");
+    const body = $("selectModalBody");
+    if (!body) return;
+    body.innerHTML = state.inventory.length
+      ? '<div class="grid grid-cols-2 gap-2">' + state.inventory.map((e) => {
+          const it = getItem(e.itemId);
+          return it ? itemTile('data-u="' + e.uid + '"', it, stakeUids.includes(e.uid)) : "";
+        }).join("") + '</div><button id="stakeDone" class="btn-gold w-full py-3 rounded-2xl text-slate-950 font-black text-xs">Готово</button>'
+      : '<p class="text-xs text-slate-300">Інвентар порожній. Відкрий кейс або постав баланс повзунком.</p>';
+    body.querySelectorAll("[data-u]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const uid = b.dataset.u;
+        stakeUids = stakeUids.includes(uid) ? stakeUids.filter((x) => x !== uid) : stakeUids.concat(uid);
+        updateUpgradeUI();
+        openStakePicker();
+      });
+    });
+    on("stakeDone", "click", () => hide("selectModal"));
+    show("selectModal");
+  }
+  function openTargetPicker() {
+    if (isSpinningUpgrade) return;
+    text("selectModalTitle", "Що хочеш виграти");
+    const body = $("selectModalBody");
+    if (!body) return;
+    const sv = getStakeVal();
+    const list = ITEM_POOL.filter((i) => i.value > sv);
+    body.innerHTML = list.length
+      ? '<div class="grid grid-cols-2 gap-2">' + list.map((it) => itemTile('data-t="' + it.id + '"', it, false)).join("") + "</div>"
+      : '<p class="text-xs text-slate-300">Немає призу дорожчого за цю ставку. Зменш суму.</p>';
+    body.querySelectorAll("[data-t]").forEach((b) => {
+      b.addEventListener("click", () => {
+        upgradeTarget = getItem(b.dataset.t);
+        hide("selectModal");
+        updateUpgradeUI();
+      });
+    });
+    show("selectModal");
+  }
+  function spinUpgrade() {
+    const chance = getChance();
+    const target = upgradeTarget;
+    const stakeValue = getStakeVal();
+    if (isSpinningUpgrade) return;
+    if (!chance || !target) {
+      showToast(stakeValue ? "Обери приз дорожчий за ставку" : "Додай зірки повзунком або обери подарунок");
+      return;
+    }
+    isSpinningUpgrade = true;
+    state.balance -= stakeStars;
+    state.turnover += stakeValue;
+    state.inventory = state.inventory.filter((e) => !stakeUids.includes(e.uid));
+    commit();
+    const btn = $("spinUpgradeBtn");
+    if (btn) btn.disabled = true;
+    const win = Math.random() * 100 < chance;
+    const land = win ? Math.random() * chance : chance + Math.random() * (100 - chance);
+    const dur = state.fastMode ? 1000 : 4000;
+    const wheel = $("upgradeWheelContainer");
+    if (wheel) {
+      wheel.style.transition = "transform " + dur + "ms cubic-bezier(0.12, 0.85, 0.16, 1)";
+      const aim = -land * 3.6;
+      wheelRotation += 1800 + aim - (wheelRotation % 360);
+      wheel.style.transform = "rotate(" + wheelRotation + "deg)";
+    }
+    setTimeout(() => {
+      isSpinningUpgrade = false;
+      if (win) {
+        state.inventory.unshift({ uid: genUid(), itemId: target.id, serial: genSerial() });
+        spawnConfetti();
+        haptic("success");
+        showToast("Перемога! " + target.name);
+      } else {
+        haptic("error");
+        const box = $("upgradeCardBox");
+        if (box) {
+          box.classList.remove("shake-loss");
+          void box.offsetWidth;
+          box.classList.add("shake-loss");
+        }
+        showToast("Не пощастило, спробуй ще");
+      }
+      stakeUids = [];
+      stakeStars = 0;
+      upgradeTarget = null;
+      commit();
+      updateUpgradeUI();
+    }, dur + 120);
+  }
+
+  function renderBonuses() {
+    text("bonusRefCount", String(state.referralsCount));
+    text("bonusRefActive", String(Math.max(0, state.referralsCount)));
+    text("bonusRefEarned", String(state.referralEarned));
+    const prog = Math.min(5, state.referralsCount);
+    text("homeNftCount", prog + " / 5");
+    text("freeNftProgressText", prog + " / 5");
+    const homeBar = $("homeNftBar");
+    if (homeBar) homeBar.style.width = prog * 20 + "%";
+    const freeBar = $("freeNftProgressBar");
+    if (freeBar) freeBar.style.width = (prog / 5) * 100 + "%";
+    const pending = state.pendingNft[0] ? getItem(state.pendingNft[0].itemId) : null;
+    text("bonusPendingNftInfo", state.pendingNft.length && pending
+      ? "Очікує розблокування: " + state.pendingNft.length + " NFT (" + pending.name + ")"
+      : "Крути Безкоштовний NFT Кейс та запроси 5 друзів щоб забрати!");
+  }
+  function unlockPendingIfReady() {
+    if (state.referralsCount < 5 || !state.pendingNft.length) return false;
+    const unlocked = state.pendingNft.splice(0, state.pendingNft.length);
+    unlocked.forEach((p) => state.inventory.unshift(p));
+    return unlocked.length;
+  }
+  function renderEarn() {
+    document.querySelectorAll(".verify-ch-btn").forEach((b) => {
+      const key = b.dataset.ch;
+      if (!state.subscribedChannels[key]) return;
+      b.textContent = "✓ Підписано";
+      b.disabled = true;
+      b.className = "verify-ch-btn py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-black";
+    });
+    const avail = Date.now() - state.lastStreakAt >= DAY;
+    const day = state.streakDay;
+    text("streakSubtitle", avail ? "День " + (day + 1) + " з 7 • +" + STREAK_REWARDS[day] + " ⭐" : "Бонус отримано!");
+    const claim = $("claimStreakBtn");
+    if (claim) claim.disabled = !avail;
+    const grid = $("streakDaysGrid");
+    if (grid) {
+      grid.innerHTML = STREAK_REWARDS.map((reward, i) => {
+        const cls = i < day
+          ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
+          : (i === day && avail ? "bg-amber-400/25 border-amber-400 text-amber-200" : "bg-white/5 border-white/10 text-slate-400");
+        return '<div class="rounded-xl p-1.5 text-center border ' + cls + '"><div class="text-[8px] font-bold">Д' + (i + 1) + '</div><div class="text-[9px] font-mono font-black">+' + reward + "</div></div>";
+      }).join("");
+    }
+  }
+
+  function calcDep() {
+    const base = Math.max(0, Math.floor(Number($("customDepositInput")?.value) || 0));
+    const pct = base >= 1000 ? 10 : (base >= 500 ? 5 : 0);
+    const bonus = Math.floor(base * (pct / 100));
+    return { base, pct, bonus, total: base + bonus };
+  }
+  function updateDepositSummary() {
+    const { base, pct, bonus, total } = calcDep();
+    text("depPaySummary", fmt(base) + " ⭐");
+    text("depBonusSummary", bonus > 0 ? "+" + fmt(bonus) + " ⭐ (+" + pct + "%)" : "0 ⭐");
+    text("depTotalSummary", fmt(total) + " ⭐");
+    const btn = $("confirmDepositBtn");
+    if (btn) btn.textContent = "Отримати " + fmt(total) + " ⭐";
+  }
+  window.updateDepositSummary = updateDepositSummary;
+  function openDepositModal() { updateDepositSummary(); show("depositModal"); }
+  window.openDepositModal = openDepositModal;
+  function confirmDeposit() {
+    const { base, total, bonus } = calcDep();
+    if (base < 1 || base > 100000) { showToast("Сума від 1 до 100 000 ⭐"); return; }
+    state.balance += total;
+    addTx({
+      kind: "deposit",
+      title: bonus > 0 ? "Поповнення (+" + bonus + " бонус)" : "Поповнення",
+      amount: "+" + fmt(total) + " ⭐",
+      status: "Зараховано",
+    });
+    commit();
+    updateUpgradeUI();
+    hide("depositModal");
+    spawnConfetti();
+    haptic("success");
+    showToast("+" + fmt(total) + " ⭐ на балансі");
+  }
+
+  function renderPendingNfts() {
+    const sec = $("pendingNftSection");
+    if (!sec) return;
+    if (!state.pendingNft.length) { sec.classList.add("hidden"); return; }
+    sec.classList.remove("hidden");
+    const list = $("pendingNftList");
+    if (!list) return;
+    list.innerHTML = state.pendingNft.map((p) => {
+      const it = getItem(p.itemId);
+      if (!it) return "";
+      return '<div class="glass rounded-2xl p-3 flex items-center justify-between border border-amber-400/40">' +
+        '<div class="flex items-center gap-2.5">' + art(it, "w-9 h-9") +
+        '<div><div class="text-xs font-black text-white">' + it.name + " #" + p.serial + "</div>" +
+        '<div class="text-[10px] text-amber-300">Потрібно друзів: ' + state.referralsCount + " / 5</div></div></div>" +
+        '<button data-invite="1" class="px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-200 text-[10px] font-bold">Запросити</button></div>';
+    }).join("");
+    list.querySelectorAll("[data-invite]").forEach((b) => b.addEventListener("click", () => switchTab("bonuses")));
+  }
+  function renderInventory() {
+    const list = state.inventory.filter((e) => {
+      const it = getItem(e.itemId);
+      return it && (invFilter === "all" || it.type === invFilter);
+    });
+    const sellAll = $("sellAllBtn");
+    if (sellAll) sellAll.disabled = !state.inventory.length;
+    const grid = $("inventoryGrid");
+    if (!grid) return;
+    grid.innerHTML = !list.length
+      ? '<div class="col-span-2 glass rounded-2xl p-5 text-center text-xs text-slate-400">Порожньо 🎒</div>'
+      : list.map((e) => {
+          const it = getItem(e.itemId);
+          return '<div class="glass rounded-2xl p-3 border rarity-' + it.rarity + ' flex flex-col justify-between">' +
+            '<div class="flex items-center justify-between mb-1"><span class="text-[8px] font-bold px-1.5 py-0.5 rounded-md ' + (it.type === "NFT" ? "type-nft" : "type-gift") + '">' + it.type + "</span>" +
+            '<span class="text-[9px] font-mono text-slate-400">#' + e.serial + "</span></div>" +
+            art(it, "w-20 h-20 text-4xl my-2") +
+            '<div class="text-xs font-bold text-white text-center truncate">' + it.name + "</div>" +
+            '<div class="text-[11px] font-bold text-amber-300 text-center mb-2">' + fmt(it.value) + " ⭐</div>" +
+            '<div class="grid grid-cols-2 gap-1.5">' +
+            '<button data-s="' + e.uid + '" class="inv-sell py-1.5 rounded-lg bg-white/10 text-[10px] font-bold text-slate-200">Продати</button>' +
+            '<button data-w="' + e.uid + '" class="inv-wd py-1.5 rounded-lg bg-purple-500/25 border border-purple-400/35 text-[10px] font-bold text-purple-200">Вивести</button></div></div>';
+        }).join("");
+    grid.querySelectorAll(".inv-sell").forEach((b) => b.addEventListener("click", () => sellItem(b.dataset.s)));
+    grid.querySelectorAll(".inv-wd").forEach((b) => b.addEventListener("click", () => openWithdrawModal(b.dataset.w)));
+  }
+  function sellItem(uid) {
+    const idx = state.inventory.findIndex((x) => x.uid === uid);
+    if (idx < 0) return;
+    const it = getItem(state.inventory.splice(idx, 1)[0].itemId);
+    if (!it) return;
+    state.balance += it.value;
+    addTx({ kind: "sell", title: "Продаж " + it.name, amount: "+" + fmt(it.value) + " ⭐", status: "Виконано" });
+    commit();
+    renderInventory();
+    renderHistory();
+    showToast("+" + fmt(it.value) + " ⭐");
+  }
+  function renderHistory() {
+    text("txCount", String(state.transactions.length));
+    const host = $("historyList");
+    if (!host) return;
+    host.innerHTML = !state.transactions.length
+      ? '<div class="glass rounded-2xl p-4 text-center text-xs text-slate-400">Історія порожня</div>'
+      : state.transactions.map((tx) => {
+          const icon = tx.kind === "withdraw" ? "📤" : tx.kind === "sell" ? "💰" : "⭐";
+          return '<div class="glass rounded-2xl p-3 flex items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-sm shrink-0">' + icon + "</div>" +
+            '<div class="min-w-0"><div class="text-xs font-bold text-white truncate">' + tx.title + "</div>" +
+            '<div class="text-[10px] font-mono text-slate-400">' + tx.id + " • " + tx.time + "</div></div></div>" +
+            '<div class="text-right shrink-0"><div class="text-xs font-bold text-amber-300">' + tx.amount + "</div>" +
+            '<span class="text-[9px] font-bold text-emerald-300">' + tx.status + "</span></div></div>";
+        }).join("");
+  }
+  function openWithdrawModal(uid) {
+    const entry = state.inventory.find((x) => x.uid === uid);
+    const it = entry && getItem(entry.itemId);
+    if (!entry || !it) return;
+    wdSelectedUid = entry.uid;
+    const preview = $("withdrawItemPreview");
+    if (preview) {
+      preview.innerHTML = art(it, "w-12 h-12") + "<div><div class=\"text-xs font-black text-white\">" + it.name + "</div>" +
+        '<div class="text-[10px] font-mono text-slate-400">#' + entry.serial + " • " + fmt(it.value) + " ⭐</div></div>";
+    }
+    setWdTab("tg");
+    show("withdrawModal");
+  }
+  function setWdTab(tab) {
+    wdTab = tab;
+    document.querySelectorAll(".wd-tab-btn").forEach((b) => {
+      b.className = b.dataset.wdTab === tab
+        ? "wd-tab-btn py-2 rounded-xl text-xs font-bold bg-purple-500/35 text-white border border-purple-400/50"
+        : "wd-tab-btn py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10";
+    });
+    const input = $("wdAddressInput");
+    if (!input) return;
+    input.value = tab === "tg" ? getTgUsername() : "";
+    input.placeholder = tab === "tg" ? "@username" : "UQ... або EQ...";
+  }
+  function confirmWithdraw() {
+    const addr = ($("wdAddressInput")?.value || "").trim();
+    if (wdTab === "tg" && !/^@[a-zA-Z0-9_]{4,}$/.test(addr)) { showToast("Введіть коректний @username"); return; }
+    if (wdTab === "ton" && !/^(UQ|EQ)[a-zA-Z0-9_-]{20,}$/.test(addr)) { showToast("Введіть коректну TON-адресу"); return; }
+    const idx = state.inventory.findIndex((x) => x.uid === wdSelectedUid);
+    if (idx < 0) return;
+    const entry = state.inventory.splice(idx, 1)[0];
+    const it = getItem(entry.itemId);
+    const txId = genTxId();
+    const shown = addr.length > 14 ? addr.slice(0, 7) + "…" + addr.slice(-4) : addr;
+    state.transactions.unshift({
+      id: txId, kind: "withdraw",
+      title: "Вивід " + (it ? it.name : "приз") + " #" + entry.serial,
+      amount: shown, status: "Віртуальна", time: nowTime(),
+    });
+    commit();
+    renderInventory();
+    renderHistory();
+    showToast("Заявку " + txId + " створено!");
+    hide("withdrawModal");
+  }
+
+  function openLuckySpin() {
+    const stake = Math.min(100, Math.max(10, Math.floor(state.balance * 0.1)));
+    if (state.balance < stake) { showToast("Недостатньо зірок для Lucky Spin"); return; }
+    if (!confirm("Lucky Spin за " + stake + " ⭐?\nШанс x2 (40%) / x3 (15%) / x5 (5%)")) return;
+    state.balance -= stake;
+    const r = Math.random();
+    let mult = 0, msg = "Не пощастило";
+    if (r < 0.05) { mult = 5; msg = "x5! Великий виграш!"; }
+    else if (r < 0.2) { mult = 3; msg = "x3!"; }
+    else if (r < 0.6) { mult = 2; msg = "x2!"; }
+    const payout = Math.floor(stake * mult);
+    if (payout > 0) {
+      state.balance += payout;
+      addTx({ kind: "deposit", title: "Lucky Spin " + msg, amount: "+" + fmt(payout - stake) + " ⭐", status: "Виграш" });
+      spawnConfetti(); haptic("success");
+    } else {
+      addTx({ kind: "sell", title: "Lucky Spin", amount: "-" + fmt(stake) + " ⭐", status: "Програш" });
+      haptic("error");
+    }
+    commit(); renderHistory(); showToast(msg);
+  }
+  window.openLuckySpin = openLuckySpin;
+
+  function openDoubleMode() {
+    const stake = Math.min(200, Math.max(20, Math.floor(state.balance * 0.15)));
+    if (state.balance < stake) { showToast("Недостатньо зірок для Double"); return; }
+    if (!confirm("Double or Nothing за " + stake + " ⭐?\nШанс 50/50 подвоїти")) return;
+    state.balance -= stake;
+    if (Math.random() < 0.5) {
+      state.balance += stake * 2;
+      addTx({ kind: "deposit", title: "Double or Nothing", amount: "+" + fmt(stake) + " ⭐", status: "Виграш" });
+      spawnConfetti(); haptic("success");
+      showToast("Подвоїв! +" + fmt(stake) + " ⭐");
+    } else {
+      addTx({ kind: "sell", title: "Double or Nothing", amount: "-" + fmt(stake) + " ⭐", status: "Програш" });
+      haptic("error");
+      showToast("Не пощастило");
+    }
+    commit(); renderHistory();
+  }
+  window.openDoubleMode = openDoubleMode;
+
+  function bindUi() {
+    document.querySelectorAll("nav .nav-btn").forEach((b) => on(b, "click", () => switchTab(b.dataset.tab)));
+    on("headerAvatarBtn", "click", () => switchTab("profile"));
+    on("headerBalanceBtn", "click", openDepositModal);
+    on("openDepositBtn", "click", openDepositModal);
+    on("closeDepositModal", "click", (e) => { e.stopPropagation(); hide("depositModal"); });
+    document.querySelectorAll(".dep-preset").forEach((b) => on(b, "click", () => {
+      const input = $("customDepositInput");
+      if (input) input.value = b.dataset.preset;
+      updateDepositSummary();
+    }));
+    ["input", "change", "keyup"].forEach((ev) => on("customDepositInput", ev, updateDepositSummary));
+    on("confirmDepositBtn", "click", confirmDeposit);
+    document.querySelectorAll(".cat-btn").forEach((btn) => on(btn, "click", () => {
+      caseFilter = btn.dataset.cat;
+      document.querySelectorAll(".cat-btn").forEach((b) => {
+        b.className = "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10";
+      });
+      btn.className = "cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow";
+      renderCases();
+    }));
+    on("verifyBothSubsBtn", "click", () => {
+      state.subscribedChannels.live = true;
+      state.subscribedChannels.news = true;
+      saveState();
+      hide("subGateModal");
+      renderCases();
+      renderEarn();
+      haptic("success");
+      showToast("Підписку підтверджено! Щоденний кейс відкрито.");
+      openCaseModal("daily_free");
+    });
+    on("spinCaseBtn", "click", spinCase);
+    on("closeCaseModal", "click", () => { if (!isSpinningCase) hide("caseModal"); });
+    on("upgradeWinBtn", "click", () => {
+      const row = takeWonItem();
+      closeWin();
+      hide("caseModal");
+      if (row) { stakeUids = [row.uid]; stakeStars = 0; upgradeTarget = null; }
+      switchTab("upgrade");
+    });
+    on("sellWinBtn", "click", () => {
+      if (lastWonEntry && !lastWonEntry.isPending) {
+        const it = getItem(lastWonEntry.itemId);
+        lastWonEntry = null;
+        if (it) {
+          state.balance += it.value;
+          addTx({ kind: "sell", title: "Продаж " + it.name, amount: "+" + fmt(it.value) + " ⭐", status: "Виконано" });
+          commit();
+          showToast("+" + fmt(it.value) + " ⭐");
+        }
+      }
+      closeWin();
+    });
+    on("wdWinBtn", "click", () => {
+      const row = takeWonItem();
+      closeWin();
+      hide("caseModal");
+      if (row) openWithdrawModal(row.uid);
+    });
+    on("goInviteFromWinBtn", "click", () => { closeWin(); hide("caseModal"); switchTab("bonuses"); });
+    on("upgSoundBtn", "click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      syncSound();
+      saveState();
+      showToast(state.soundEnabled ? "Звук увімкнено" : "Звук вимкнено");
+    });
+    on("upgFastBtn", "click", () => {
+      state.fastMode = !state.fastMode;
+      saveState();
+      showToast(state.fastMode ? "Швидкий режим увімкнено" : "Звичайний режим");
+    });
+    on("upgBalanceSlider", "input", (e) => setStars(e.target.value));
+    document.querySelectorAll(".bpct-btn").forEach((b) => on(b, "click", () => setStars(state.balance * b.dataset.bpct / 100)));
+    document.querySelectorAll(".mult-btn").forEach((b) => on(b, "click", () => {
+      const sv = getStakeVal();
+      if (!sv) return showToast("Спочатку обери ставку!");
+      const want = sv * Number(b.dataset.mult);
+      upgradeTarget = ITEM_POOL.filter((i) => i.value > sv).sort((x, y) => Math.abs(x.value - want) - Math.abs(y.value - want))[0] || null;
+      updateUpgradeUI();
+    }));
+    on("closeSelectModal", "click", () => hide("selectModal"));
+    on("chooseStakeBtn", "click", () => { if (!isSpinningUpgrade) openStakePicker(); });
+    on("chooseTargetBtn", "click", openTargetPicker);
+    on("spinUpgradeBtn", "click", spinUpgrade);
+    on("copyRefBtn", "click", async () => {
+      const value = $("refLinkInput")?.value || "";
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
+        else { $("refLinkInput")?.select(); document.execCommand("copy"); }
+      } catch (e) {}
+      haptic("success");
+      showToast("Реферальне посилання скопійовано!");
+    });
+    on("shareRefBtn", "click", () => {
+      const link = $("refLinkInput")?.value || "";
+      const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent("https://" + link) + "&text=" + encodeURIComponent("Заходь у Sp1nUp — крути кейси та забирай безкоштовні NFT!");
+      if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, "_blank");
+    });
+    on("demoAddFriendBtn", "click", () => {
+      state.referralsCount += 1;
+      state.referralEarned += 1;
+      state.balance += 1;
+      addTx({ kind: "deposit", title: "Реферальна нагорода (+1 друг)", amount: "+1 ⭐", status: "Зараховано" });
+      const n = unlockPendingIfReady();
+      if (n) { spawnConfetti(); haptic("success"); showToast("Ура! 5 друзів запрошено — " + n + " NFT перенесено в інвентар!"); }
+      else { haptic("light"); showToast("+1 друг! Запрошено: " + state.referralsCount + " / 5"); }
+      commit();
+      renderBonuses();
+      renderPendingNfts();
+    });
+    on("bonusOpenFreeNftBtn", "click", () => openCaseModal("free_nft"));
+    on("applyPromoBtn", "click", () => {
+      const code = ($("promoInput")?.value || "").trim().toUpperCase();
+      if (!code || !PROMO_CODES[code]) { showToast("Промокод не знайдено!"); return; }
+      if (state.usedPromos.includes(code)) { showToast("Цей промокод вже використано!"); return; }
+      const reward = PROMO_CODES[code];
+      state.usedPromos.push(code);
+      state.balance += reward;
+      addTx({ kind: "deposit", title: "Промокод " + code, amount: "+" + reward + " ⭐", status: "Зараховано" });
+      const input = $("promoInput");
+      if (input) input.value = "";
+      commit();
+      spawnConfetti();
+      haptic("success");
+      showToast("Промокод " + code + ": +" + reward + " ⭐!");
+    });
+    document.querySelectorAll(".verify-ch-btn").forEach((b) => on(b, "click", () => {
+      const key = b.dataset.ch;
+      if (!key || state.subscribedChannels[key]) return;
+      state.subscribedChannels[key] = true;
+      state.balance += 15;
+      addTx({ kind: "deposit", title: "Підписка @" + (key === "live" ? "sp1nUPLIVE" : "sp1nupNEWS"), amount: "+15 ⭐", status: "Зараховано" });
+      commit();
+      renderEarn();
+      renderCases();
+      haptic("success");
+      showToast("Підписку підтверджено! +15 ⭐");
+    }));
+    on("claimStreakBtn", "click", () => {
+      if (Date.now() - state.lastStreakAt < DAY) return;
+      const reward = STREAK_REWARDS[state.streakDay];
+      state.balance += reward;
+      state.lastStreakAt = Date.now();
+      state.streakDay = (state.streakDay + 1) % 7;
+      addTx({ kind: "deposit", title: "Щоденний стрік", amount: "+" + reward + " ⭐", status: "Зараховано" });
+      commit();
+      renderEarn();
+      spawnConfetti();
+      showToast("+" + reward + " ⭐!");
+    });
+    const tap = () => { state.balance += 1; commit(); playBeep(720, 0.03); haptic("light"); };
+    on("demoClickerBtn", "click", tap);
+    on("demoClickerCircle", "click", tap);
+    document.querySelectorAll(".inv-filter-btn").forEach((b) => on(b, "click", () => {
+      invFilter = b.dataset.invFilter;
+      document.querySelectorAll(".inv-filter-btn").forEach((x) => {
+        x.className = "inv-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white/5 text-slate-300 border border-white/10";
+      });
+      b.className = "inv-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-purple-500/35 text-white border border-purple-400/50";
+      renderInventory();
+    }));
+    on("sellAllBtn", "click", () => {
+      if (!state.inventory.length) return;
+      const total = state.inventory.reduce((s, e) => s + (getItem(e.itemId)?.value || 0), 0);
+      state.inventory = [];
+      state.balance += total;
+      addTx({ kind: "sell", title: "Продаж усього інвентаря", amount: "+" + fmt(total) + " ⭐", status: "Виконано" });
+      commit();
+      renderInventory();
+      renderHistory();
+      showToast("+" + fmt(total) + " ⭐");
+    });
+    document.querySelectorAll(".wd-tab-btn").forEach((b) => on(b, "click", () => setWdTab(b.dataset.wdTab)));
+    on("closeWithdrawModal", "click", () => hide("withdrawModal"));
+    on("confirmWithdrawBtn", "click", confirmWithdraw);
+  }
+
+  function boot() {
+    if (location.search.includes("test=1")) {
+      const demo = $("demoAddFriendBtn");
+      if (demo) demo.hidden = false;
+    }
+    syncSound();
+    bindUi();
+    initUser();
+    refreshHeader();
+    renderTicker();
+    renderCases();
+    renderBonuses();
+    renderEarn();
+    renderInventory();
+    renderHistory();
+    renderPendingNfts();
+    updateUpgradeUI();
+    updateDepositSummary();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
