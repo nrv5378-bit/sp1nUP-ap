@@ -1642,23 +1642,30 @@
       if (base < 1) { showToast('Мінімум 1 ⭐'); return; }
       if (!tg || !tg.initData) { showToast('Відкрий через Telegram'); return; }
       const btn = document.getElementById('confirmDepositBtn');
-      btn.disabled = true; btn.textContent = 'Надсилаємо...';
+      btn.disabled = true; btn.textContent = 'Створюємо...';
       try {
-        const res = await fetch('https://sp1nup-backend1.onrender.com/send_invoice', {
+        const res = await fetch('https://sp1nup-backend1.onrender.com/invoice', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({ amount: base, initData: tg.initData })
         });
+        if (!res.ok) throw new Error('fail');
+        const data = await res.json();
         btn.disabled = false; btn.textContent = `Оплатити ${fmt(base)} ⭐`;
-        if (res.ok) {
-          showToast('Інвойс надіслано в чат!');
-          document.getElementById('depositModal').classList.replace('flex', 'hidden');
-        } else {
-          showToast('Помилка: ' + res.status);
-        }
+        tg.openInvoice(data.link, (status) => {
+          if (status === 'paid') {
+            state.balance += total;
+            addTx({ kind: 'deposit', title: 'Поповнення Stars', amount: `+${fmt(total)} ⭐`, status: 'Зараховано' });
+            saveState(); updateHeaderAndStats(); renderHistory();
+            showToast(`+${fmt(total)} ⭐`);
+            document.getElementById('depositModal').classList.replace('flex', 'hidden');
+          } else {
+            showToast('Оплату не завершено');
+          }
+        });
       } catch (e) {
         btn.disabled = false; btn.textContent = `Оплатити ${fmt(base)} ⭐`;
-        showToast('Помилка мережі');
+        showToast('Помилка створення оплати');
       }
     });
 
