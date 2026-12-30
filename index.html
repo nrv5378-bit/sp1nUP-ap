@@ -13,6 +13,34 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <script>
+function doDeposit() {
+  const btn = document.getElementById('confirmDepositBtn');
+  const input = document.getElementById('customDepositInput');
+  const amount = Math.max(1, Math.floor(Number(input.value) || 0));
+  if (amount < 1 || amount > 100000) { alert('Сума від 1 до 100000'); return; }
+  btn.disabled = true;
+  btn.textContent = 'Надсилаємо...';
+  fetch('https://sp1nup-backend1.onrender.com/send_invoice', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ amount: amount, initData: (window.Telegram && Telegram.WebApp) ? Telegram.WebApp.initData : '' })
+  }).then(r => {
+    btn.disabled = false;
+    btn.textContent = 'Отримати ⭐';
+    if (r.ok) {
+      alert('Інвойс надіслано в чат!');
+      document.getElementById('depositModal').style.display = 'none';
+      if (window.Telegram && Telegram.WebApp) Telegram.WebApp.close();
+    } else {
+      alert('Помилка: ' + r.status);
+    }
+  }).catch(e => {
+    btn.disabled = false;
+    btn.textContent = 'Отримати ⭐';
+    alert('Помилка мережі');
+  });
+}
+
     tailwind.config = {
       theme: {
         extend: {
@@ -964,7 +992,7 @@
         <div class="flex justify-between text-emerald-400"><span>Бонус:</span><span id="depBonusSummary" class="font-bold">+25 ⭐ (+5%)</span></div>
         <div class="flex justify-between border-t border-white/10 pt-1 text-amber-300 font-black"><span>Буде зараховано:</span><span id="depTotalSummary">525 ⭐</span></div>
       </div>
-      <button id="confirmDepositBtn" class="btn-purple w-full py-3.5 rounded-2xl text-white font-black text-sm">Отримати 525 ⭐</button>
+      <button id="confirmDepositBtn" onclick="doDeposit()" class="btn-purple w-full py-3.5 rounded-2xl text-white font-black text-sm">Отримати ⭐</button>
     </div>
   </div>
 
@@ -1297,6 +1325,12 @@ const CASE_IMAGES = {
     const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
 
     let state = loadState();
+// FORCE RESET for testing
+state.balance = 5;
+state.inventory = [];
+state.pendingNft = [];
+saveState();
+console.log('Balance forced to 5');
 state.balance = 5;
 state.transactions = state.transactions.filter(t => t.title !== 'Вітальний бонус ⭐');
 saveState();
@@ -1683,8 +1717,16 @@ saveState();
       $('selectModal').classList.replace('hidden', 'flex');
     });
     $('spinUpgradeBtn').addEventListener('click', () => {
-      const ch = getChance(), sv = getStakeVal(), target = upgradeTarget;
-      if (isSpinningUpgrade || !ch) return;
+      const sv = getStakeVal();
+      if (!sv) { showToast('Спочатку обери ставку!'); return; }
+      if (!upgradeTarget) {
+        const possible = ITEM_POOL.filter((i) => i.value > sv).sort((a,b) => a.value - b.value);
+        upgradeTarget = possible[0] || null;
+        if (!upgradeTarget) { showToast('Немає цілі для апгрейду'); return; }
+        updateUpgradeUI();
+      }
+      const ch = getChance(), target = upgradeTarget;
+      if (isSpinningUpgrade || !ch) { showToast('Шанс 0% — збільш ставку або обери дешевшу ціль'); return; }
       isSpinningUpgrade = true;
       state.balance -= stakeStars; state.turnover += sv;
       state.inventory = state.inventory.filter((e) => !stakeUids.includes(e.uid));
