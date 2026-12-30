@@ -12,6 +12,14 @@ app = Flask(__name__)
 def tg(method, **data):
     return requests.post(f"{API}/{method}", json=data, timeout=10).json()
 
+def start_keyboard():
+    return {
+        "inline_keyboard": [[{
+            "text": "Играть",
+            "web_app": {"url": WEBAPP_URL}
+        }]]
+    }
+
 def invoice_data(n):
     return dict(
         title="Поповнення Sp1nUp",
@@ -67,23 +75,6 @@ def invoice():
         abort(500)
     return {"link": res["result"]}
 
-@app.route("/send_invoice", methods=["POST", "OPTIONS"])
-def send_invoice():
-    if request.method == "OPTIONS":
-        return "", 204
-    data = request.get_json(force=True, silent=True) or {}
-    n = data.get("amount")
-    user = get_user(data.get("initData", ""))
-    if not user:
-        abort(403)
-    if not isinstance(n, int) or not (1 <= n <= 100000):
-        abort(400)
-    chat_id = user["id"]
-    res = tg("sendInvoice", chat_id=chat_id, **invoice_data(n))
-    if not res.get("ok"):
-        abort(500)
-    return {"ok": True}
-
 @app.post("/webhook")
 def webhook():
     update = request.get_json() or {}
@@ -93,22 +84,24 @@ def webhook():
         tg("answerPreCheckoutQuery", pre_checkout_query_id=q["id"], ok=True)
         return "ok"
 
-    # /start
+    # Successful payment
     msg = update.get("message") or {}
+    if sp := msg.get("successful_payment"):
+        chat_id = msg["chat"]["id"]
+        stars = sp.get("total_amount", 0)
+        tg("sendMessage",
+           chat_id=chat_id,
+           text=f"💰 Баланс поповнено\n\nЗараховано {stars} GRAM за {stars} зірок.",
+           reply_markup=start_keyboard())
+        return "ok"
+
+    # /start
     if msg.get("text") == "/start":
         chat_id = msg["chat"]["id"]
         tg("sendMessage",
            chat_id=chat_id,
-           text="🎰 <b>@sp1nUP</b> — ігри з подарунками та скинами 🎁\n\nВідкрий застосунок, щоб поповнити баланс",
-           parse_mode="HTML",
-           reply_markup={
-               "inline_keyboard": [[{
-                   "text": "Відкрити Sp1nUP",
-                   "web_app": {"url": WEBAPP_URL}
-               }]]
-           })
-        # Simple spinning animation via dice
-        tg("sendDice", chat_id=chat_id, emoji="🎰")
+           text="@sp1nUP — ігри з подарунками та скинами 🎁\n\nВідкрий застосунок, щоб поповнити баланс",
+           reply_markup=start_keyboard())
         return "ok"
 
     return "ok"
