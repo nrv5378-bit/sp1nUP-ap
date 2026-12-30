@@ -6,12 +6,62 @@
   <title>Sp1nUp (@sp1nUp) — Кейси, NFT та Telegram Stars</title>
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+function doDeposit() {
+  const btn = document.getElementById('confirmDepositBtn');
+  const input = document.getElementById('customDepositInput');
+  const amount = Math.max(1, Math.floor(Number(input.value) || 0));
+  if (amount < 1 || amount > 100000) { alert('Сума від 1 до 100000'); return; }
+  btn.disabled = true;
+  btn.textContent = 'Надсилаємо...';
+  const initData = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp.initData : '';
+  if (!initData) { alert('Відкрий через Telegram!'); btn.disabled = false; btn.textContent = 'Купити зірки'; return; }
+  fetch('https://sp1nup-backend1.onrender.com/send_invoice', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ amount: amount, initData: initData })
+  }).then(r => r.text().then(t => ({ok: r.ok, status: r.status, text: t}))).then(res => {
+    btn.disabled = false;
+    btn.textContent = 'Купити зірки';
+    if (res.ok) {
+      alert('Інвойс надіслано в чат з ботом!');
+      document.getElementById('depositModal').style.display = 'none';
+    } else {
+      alert('Помилка ' + res.status);
+    }
+  }).catch(e => {
+    btn.disabled = false;
+    btn.textContent = 'Купити зірки';
+    alert('Помилка мережі');
+  });
+}
+</script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cosmos: '#0d1025',
+            indigoDeep: '#131635',
+            panel: '#1a1f45',
+            accentPurple: '#7c5cff',
+            accentGold: '#fbbf24',
+          },
+        },
+      },
+    };
+  </script>
   <style>
     * {
       box-sizing: border-box;
@@ -285,7 +335,7 @@
         </button>
 
         <!-- Purple Deposit Button -->
-        <button id="openDepositBtn" onclick="document.getElementById('depositModal').classList.remove('hidden');document.getElementById('depositModal').classList.add('flex');" class="btn-purple rounded-full px-2.5 py-1.5 text-[10px] font-extrabold text-white leading-tight max-w-[110px]">
+        <button id="openDepositBtn" class="btn-purple rounded-full px-2.5 py-1.5 text-[10px] font-extrabold text-white leading-tight max-w-[110px]">
           Поповнити
         </button>
 
@@ -927,7 +977,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-black text-white">Поповнення ⭐</h3>
-          <p class="text-[11px] text-slate-400" id="depositModeHint">Справжнє поповнення Telegram Stars (1–100 000)</p>
+          <p class="text-[11px] text-slate-400" id="depositModeHint">Зірки потрібно купувати (1–100 000)</p>
         </div>
         <button id="closeDepositModal" onclick="document.getElementById('depositModal').style.display='none';document.getElementById('depositModal').classList.add('hidden');" class="w-8 h-8 rounded-xl bg-white/10 text-slate-300">✕</button>
       </div>
@@ -945,7 +995,7 @@
         <div class="flex justify-between text-emerald-400"><span>Бонус:</span><span id="depBonusSummary" class="font-bold">+25 ⭐ (+5%)</span></div>
         <div class="flex justify-between border-t border-white/10 pt-1 text-amber-300 font-black"><span>Буде зараховано:</span><span id="depTotalSummary">525 ⭐</span></div>
       </div>
-      <button id="confirmDepositBtn" class="btn-purple w-full py-3.5 rounded-2xl text-white font-black text-sm">Отримати ⭐</button>
+      <button id="confirmDepositBtn" onclick="doDeposit()" class="btn-purple w-full py-3.5 rounded-2xl text-white font-black text-sm">Купити зірки</button>
     </div>
   </div>
 
@@ -1278,12 +1328,6 @@ const CASE_IMAGES = {
     const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
 
     let state = loadState();
-// FORCE RESET for testing
-state.balance = 5;
-state.inventory = [];
-state.pendingNft = [];
-saveState();
-console.log('Balance forced to 5');
 state.balance = 5;
 state.transactions = state.transactions.filter(t => t.title !== 'Вітальний бонус ⭐');
 saveState();
@@ -1590,7 +1634,7 @@ saveState();
       switchTab('upgrade');
     });
     document.getElementById('sellWinBtn').addEventListener('click', () => { if (lastWonEntry) { const it = getItem(lastWonEntry.itemId); state.balance += it.value; addTx({ kind: 'sell', title: `Продаж ${it.name}`, amount: `+${fmt(it.value)} ⭐`, status: 'Виконано' }); saveState(); updateHeaderAndStats(); showToast(`+${fmt(it.value)} ⭐`); } closeWin(); });
-    document.getElementById('wdWinBtn')?.addEventListener('click', () => {
+    document.getElementById('wdWinBtn').addEventListener('click', () => {
       const e = lastWonEntry; if (!e) return;
       lastWonEntry = null;
       state.inventory.unshift({ uid: e.uid, itemId: e.itemId, serial: e.serial });
@@ -1670,16 +1714,8 @@ saveState();
       $('selectModal').classList.replace('hidden', 'flex');
     });
     $('spinUpgradeBtn').addEventListener('click', () => {
-      const sv = getStakeVal();
-      if (!sv) { showToast('Спочатку обери ставку!'); return; }
-      if (!upgradeTarget) {
-        const possible = ITEM_POOL.filter((i) => i.value > sv).sort((a,b) => a.value - b.value);
-        upgradeTarget = possible[0] || null;
-        if (!upgradeTarget) { showToast('Немає цілі для апгрейду'); return; }
-        updateUpgradeUI();
-      }
-      const ch = getChance(), target = upgradeTarget;
-      if (isSpinningUpgrade || !ch) { showToast('Шанс 0% — збільш ставку або обери дешевшу ціль'); return; }
+      const ch = getChance(), sv = getStakeVal(), target = upgradeTarget;
+      if (isSpinningUpgrade || !ch) return;
       isSpinningUpgrade = true;
       state.balance -= stakeStars; state.turnover += sv;
       state.inventory = state.inventory.filter((e) => !stakeUids.includes(e.uid));
@@ -1829,15 +1865,35 @@ depInput.addEventListener('keyup', updateDepositSummary);
       document.getElementById('confirmDepositBtn').textContent = `Отримати ${fmt(total)} ⭐`;
     }
 
-    document.getElementById('confirmDepositBtn').addEventListener('click', () => {
+    const API_URL = 'https://sp1nup-backend1.onrender.com';
+
+    document.getElementById('confirmDepositBtn').addEventListener('click', async () => {
       const { base, total } = calcDep();
-      if (base < 1 || base > 100000) { showToast('Сума від 1 до 100 000'); return; }
-      state.balance += total;
-      addTx({ kind: 'deposit', title: 'Навчальне поповнення', amount: `+${fmt(total)} ⭐`, status: 'Виконано' });
-      saveState(); updateHeaderAndStats(); renderHistory();
-      document.getElementById('depositModal').classList.replace('flex', 'hidden');
-      document.getElementById('depositModal').style.display = '';
-      showToast(`+${fmt(total)} балів (безкоштовно)`);
+      if (base < 1 || base > 100000) { showToast('Сума від 1 до 100 000 ⭐'); return; }
+      if (!tg || !tg.initData) { showToast('Відкрий міні-ап через Telegram'); return; }
+
+      const btn = document.getElementById('confirmDepositBtn');
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Створюємо оплату...';
+
+      try {
+        const res = await fetch(`${API_URL}/send_invoice`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount: base, initData: tg.initData })
+        });
+        if (!res.ok) throw new Error('invoice failed');
+        btn.disabled = false;
+        btn.textContent = oldText;
+        showToast('Інвойс надіслано в чат з ботом!');
+        document.getElementById('depositModal').classList.replace('flex', 'hidden');
+        tg.close();
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = oldText;
+        showToast('Не вдалося створити оплату. Спробуй ще раз.');
+      }
     });
 
     function renderPendingNfts() {
@@ -1979,6 +2035,5 @@ depInput.addEventListener('keyup', updateDepositSummary);
     if (location.search.includes('test=1')) document.getElementById('demoAddFriendBtn').hidden = false;
     initUser(); updateHeaderAndStats(); renderTicker(); renderCases(); renderBonuses(); renderEarn(); renderInventory(); renderHistory(); renderPendingNfts(); updateUpgradeUI();
   </script>
-<div style="text-align:center;font-size:9px;opacity:.5;padding:4px 4px 90px">Навчальна гра. Бали не є Telegram Stars, NFT віртуальні.</div>
 </body>
 </html>
