@@ -476,7 +476,7 @@
         <div class="glass rounded-3xl p-4 flex items-center justify-between gap-3 bg-gradient-to-r from-[#1d2252] to-[#2c2565]">
           <div class="space-y-1.5">
             <h4 class="text-base font-black text-white">Клікер</h4>
-            <p class="text-[11px] text-slate-300">Тапай по зірці щодня й збирай ⭐ на баланс</p>
+            <p class="text-[11px] text-slate-300">Тапай по зірці раз на 24 години й збирай ⭐ на баланс</p>
             <button id="demoClickerBtn" class="btn-gold px-4 py-1.5 rounded-full text-xs font-black text-slate-950">Тапнути (+1 ⭐)</button>
           </div>
           <button id="demoClickerCircle" class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-purple-700 border-2 border-purple-300/60 flex items-center justify-center text-3xl shadow-lg active:scale-90 transition shrink-0">⭐</button>
@@ -663,7 +663,7 @@
           </div>
           <div id="bonusPendingNftInfo" class="text-[11px] text-slate-300"></div>
           <div class="grid grid-cols-2 gap-2">
-            <button id="demoAddFriendBtn" class="py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-cyan-200">+1 друг (тест)</button>
+            
             <button id="bonusOpenFreeNftBtn" class="btn-gold py-2 rounded-xl text-xs font-black text-slate-950">Відкрити / Забрати</button>
           </div>
         </div>
@@ -1027,26 +1027,139 @@
       { id: 'durov_cap', name: "Durov's Cap", emoji: '🧢', value: 2100, rarity: 'legendary', type: 'NFT' },
       { id: 'golden_ton', name: 'Golden TON', emoji: '💎', value: 3600, rarity: 'mythic', type: 'NFT' },
       { id: 'mythic_phoenix', name: 'Cyber Phoenix', emoji: '🔥', value: 5500, rarity: 'mythic', type: 'NFT' },
+      { id: 'clover', name: 'Lucky Clover', emoji: '🎁', value: 70, rarity: 'uncommon', type: 'GIFT' },
+      { id: 'snow_globe', name: 'Snow Globe', emoji: '🎁', value: 180, rarity: 'rare', type: 'NFT' },
+      { id: 'plush_owl', name: 'Plush Owl', emoji: '🎁', value: 450, rarity: 'epic', type: 'NFT' },
+      { id: 'plush_cat', name: 'Plush Cat', emoji: '🎁', value: 1200, rarity: 'legendary', type: 'NFT' },
+      { id: 'candy', name: 'Candy Cane', emoji: '🎁', value: 30, rarity: 'common', type: 'GIFT' },
+      { id: 'balloon', name: 'Party Balloon', emoji: '🎁', value: 55, rarity: 'uncommon', type: 'GIFT' },
+      { id: 'potion', name: 'Magic Potion', emoji: '🎁', value: 160, rarity: 'rare', type: 'GIFT' },
+      { id: 'lantern', name: 'Moon Lantern', emoji: '🎁', value: 260, rarity: 'rare', type: 'NFT' },
+      { id: 'trophy', name: 'Gold Cup', emoji: '🎁', value: 650, rarity: 'epic', type: 'NFT' },
+      { id: 'ufo', name: 'Mini UFO', emoji: '🎁', value: 1600, rarity: 'legendary', type: 'NFT' },
+      { id: 'dragon_egg', name: 'Dragon Egg', emoji: '🎁', value: 4200, rarity: 'mythic', type: 'NFT' },
+      { id: 'lollipop', name: 'Lollipop', emoji: '🎁', value: 28, rarity: 'common', type: 'GIFT' },
+      { id: 'apple', name: 'Red Apple', emoji: '🎁', value: 32, rarity: 'common', type: 'GIFT' },
+      { id: 'cookie', name: 'Cookie', emoji: '🎁', value: 35, rarity: 'common', type: 'GIFT' },
+      { id: 'leaf', name: 'Maple Leaf', emoji: '🎁', value: 45, rarity: 'common', type: 'GIFT' },
+      { id: 'cherry', name: 'Cherries', emoji: '🎁', value: 50, rarity: 'common', type: 'GIFT' },
+      { id: 'icecream', name: 'Ice Cream', emoji: '🎁', value: 65, rarity: 'uncommon', type: 'GIFT' },
+      { id: 'mushroom', name: 'Magic Mushroom', emoji: '🎁', value: 75, rarity: 'uncommon', type: 'GIFT' },
+      { id: 'bell', name: 'Golden Bell', emoji: '🎁', value: 80, rarity: 'uncommon', type: 'GIFT' },
+      { id: 'kite', name: 'Sky Kite', emoji: '🎁', value: 100, rarity: 'uncommon', type: 'GIFT' },
+      { id: 'cactus', name: 'Cactus', emoji: '🎁', value: 110, rarity: 'uncommon', type: 'GIFT' },
+      { id: 'gamepad', name: 'Gamepad', emoji: '🎁', value: 130, rarity: 'rare', type: 'GIFT' },
+      { id: 'guitar', name: 'Guitar', emoji: '🎁', value: 170, rarity: 'rare', type: 'GIFT' },
+      { id: 'compass', name: 'Compass', emoji: '🎁', value: 190, rarity: 'rare', type: 'GIFT' },
+      { id: 'anchor', name: 'Anchor', emoji: '🎁', value: 230, rarity: 'rare', type: 'NFT' },
+      { id: 'camera', name: 'Retro Camera', emoji: '🎁', value: 300, rarity: 'rare', type: 'NFT' },
+      { id: 'hourglass', name: 'Hourglass', emoji: '🎁', value: 380, rarity: 'epic', type: 'NFT' },
+      { id: 'magic_hat', name: 'Magic Hat', emoji: '🎁', value: 420, rarity: 'epic', type: 'NFT' },
+      { id: 'headphones', name: 'Headphones', emoji: '🎁', value: 470, rarity: 'epic', type: 'NFT' },
+      { id: 'amulet', name: 'Amulet', emoji: '🎁', value: 600, rarity: 'epic', type: 'NFT' },
+      { id: 'sword', name: 'Crystal Sword', emoji: '🎁', value: 700, rarity: 'epic', type: 'NFT' },
+      { id: 'shield', name: 'Royal Shield', emoji: '🎁', value: 900, rarity: 'epic', type: 'NFT' },
+      { id: 'unicorn', name: 'Unicorn', emoji: '🎁', value: 1500, rarity: 'legendary', type: 'NFT' },
+      { id: 'meteor', name: 'Meteor', emoji: '🎁', value: 1800, rarity: 'legendary', type: 'NFT' },
+      { id: 'planet', name: 'Ringed Planet', emoji: '🎁', value: 2600, rarity: 'legendary', type: 'NFT' },
+      { id: 'throne', name: 'Golden Throne', emoji: '🎁', value: 4800, rarity: 'mythic', type: 'NFT' },
+      { id: 'galaxy', name: 'Galaxy Orb', emoji: '🎁', value: 7000, rarity: 'mythic', type: 'NFT' },
     ];
+
+    // Власні малюнки подарунків у вигляді NFT-карток
+    const C = (x, y, rad, f) => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${f}"/>`;
+    const P = (d, f) => `<path d="${d}" fill="${f}"/>`;
+    const eyes = C(25,28,2.5,'#1b1330') + C(39,28,2.5,'#1b1330');
+    const ART = {
+      candy: '<path d="M24 58V20c0-18 24-18 24 0v6" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M24 58V20c0-18 24-18 24 0v6" fill="none" stroke="#e8304f" stroke-width="10" stroke-dasharray="7 7"/>',
+      balloon: C(32,24,20,'#ff5fa2') + C(25,17,5,'#ffc2da') + P('M28 43h8l-4 6Z','#ff5fa2') + P('M31 49h2q6 7 0 13h-2q5-6 0-13Z','#fff'),
+      potion: P('M25 8h14v5h-3v12c20 12 14 33-4 33S8 37 28 25V13h-3Z','#d8f3ff') + P('M17 42h30q-2 14-15 14T17 42Z','#3ddc97') + C(29,47,3,'#fff'),
+      lantern: P('M26 6h12v8H26ZM22 50h20v8H22Z','#8a5a2b') + P('M20 14h24q10 18 0 36H20Q10 32 20 14Z','#ffb347') + C(32,32,9,'#fff3b0'),
+      trophy: P('M18 8h28v14c0 22-28 22-28 0Z','#ffd23f') + P('M18 13H8q0 15 14 17v-6q-8-2-8-6h4ZM46 13h10q0 15-14 17v-6q8-2 8-6h-4Z','#f0a81c') + P('M28 38h8v12h8v8H20v-8h8Z','#f0a81c'),
+      ufo: C(32,27,14,'#9ff3ff') + P('M4 38q28-22 56 0-28 20-56 0Z','#b9c2d9') + C(17,39,3,'#ffd23f') + C(32,42,3,'#ff4f7b') + C(47,39,3,'#48d9ff'),
+      dragon_egg: P('M32 5c14 0 22 25 22 35 0 27-44 27-44 0C10 30 18 5 32 5Z','#2bb3a3') + P('M14 34l9-8 9 8 9-8 9 8-9 8-9-8-9 8Z','#ffd23f'),
+      lollipop: '<path d="M30 34h4v28h-4Z" fill="#fff"/><circle cx="32" cy="22" r="18" fill="#ff5fa2"/><circle cx="32" cy="22" r="11" fill="#fff"/><circle cx="32" cy="22" r="5" fill="#ff5fa2"/>',
+      apple: '<path d="M32 18c26-12 30 36 10 40l-10-3-10 3C2 54 6 6 32 18Z" fill="#e23b4e"/><path d="M31 18q0-10 10-12-1 12-10 12Z" fill="#45c96a"/>',
+      cookie: '<circle cx="32" cy="32" r="24" fill="#d99a55"/><circle cx="23" cy="24" r="4" fill="#5a321c"/><circle cx="40" cy="29" r="4" fill="#5a321c"/><circle cx="28" cy="43" r="4" fill="#5a321c"/>',
+      leaf: '<path d="M32 4l7 14 10-5-3 16 12 2-14 13 3 9-13-3v12h-4V50l-13 3 3-9L6 31l12-2-3-16 10 5Z" fill="#ff8a2b"/>',
+      cherry: '<path d="M20 40Q24 16 46 8q-6 14-2 34h-3q-3-16 1-28Q28 24 23 41Z" fill="#3fae5a"/><circle cx="20" cy="46" r="12" fill="#d81f45"/><circle cx="43" cy="48" r="12" fill="#f0355c"/>',
+      icecream: '<path d="M18 30h28L32 62Z" fill="#d99a55"/><circle cx="23" cy="27" r="10" fill="#ff9fc0"/><circle cx="41" cy="27" r="10" fill="#9fe3ff"/><circle cx="32" cy="17" r="11" fill="#fff1c2"/>',
+      mushroom: '<path d="M24 32h16l4 26H20Z" fill="#f5e6c8"/><path d="M6 36C8 0 56 0 58 36Z" fill="#e23b4e"/><circle cx="21" cy="22" r="5" fill="#fff"/><circle cx="42" cy="25" r="5" fill="#fff"/>',
+      bell: '<path d="M14 48c8-6 2-38 18-38s10 32 18 38Z" fill="#ffd23f"/><circle cx="32" cy="53" r="6" fill="#f0a81c"/><circle cx="32" cy="9" r="4" fill="#f0a81c"/>',
+      kite: '<path d="M32 4l20 22-20 28-20-28Z" fill="#48b9ff"/><path d="M32 4v50l20-28Z" fill="#ff5fa2"/><path d="M31 54h3l8 8h-4Z" fill="#fff"/>',
+      cactus: '<path d="M26 50V14c0-9 12-9 12 0v36ZM26 34H14V20h6v8h6ZM38 40h12V26h-6v8h-6Z" fill="#3bb85d"/><path d="M18 48h28l-4 14H22Z" fill="#c9683d"/>',
+      gamepad: '<path d="M16 18h32c12 0 18 32 8 34L44 40H20L8 52C-2 50 4 18 16 18Z" fill="#5b6cff"/><path d="M17 26h4v5h5v4h-5v5h-4v-5h-5v-4h5Z" fill="#fff"/><circle cx="45" cy="28" r="3" fill="#ffd23f"/><circle cx="49" cy="35" r="3" fill="#ff4f7b"/>',
+      guitar: '<path d="M40 8l8-4 8 8-4 8-12 10-8-8Z" fill="#8a5a2b"/><circle cx="23" cy="43" r="17" fill="#ff9d3c"/><circle cx="34" cy="32" r="11" fill="#ff9d3c"/><circle cx="27" cy="39" r="6" fill="#3b2414"/>',
+      compass: '<circle cx="32" cy="32" r="26" fill="#d9a441"/><circle cx="32" cy="32" r="20" fill="#f5f0e0"/><path d="M44 20L36 36 28 28Z" fill="#e23b4e"/><path d="M20 44l8-16 8 8Z" fill="#33415c"/>',
+      anchor: '<path d="M29 16h6v40h-6ZM20 24h24v5H20ZM8 38l10 2-3 3q4 10 17 10t17-10l-3-3 10-2-1 12-3-3q-6 14-20 14T12 47l-3 3Z" fill="#cfd8ea"/><circle cx="32" cy="11" r="7" fill="#cfd8ea"/>',
+      camera: '<path d="M8 18h12l5-8h14l5 8h12v36H8Z" fill="#3a4560"/><circle cx="32" cy="36" r="13" fill="#9ff3ff"/><circle cx="32" cy="36" r="7" fill="#1b1330"/><circle cx="49" cy="25" r="3" fill="#ffd23f"/>',
+      hourglass: '<path d="M14 5h36v7H14ZM14 52h36v7H14Z" fill="#d9a441"/><path d="M18 12h28L35 32l11 20H18l11-20Z" fill="#d8f3ff"/><path d="M24 52l8-12 8 12Z" fill="#ffc93c"/>',
+      magic_hat: '<path d="M17 8h30v38H17Z" fill="#2a1f4d"/><path d="M6 46h52v10H6Z" fill="#1b1330"/><path d="M17 36h30v8H17Z" fill="#e23b55"/><circle cx="32" cy="22" r="5" fill="#ffd23f"/>',
+      headphones: '<path d="M10 40V32c0-30 44-30 44 0v8" fill="none" stroke="#eef2ff" stroke-width="7"/><path d="M6 34h14v22H6ZM44 34h14v22H44Z" fill="#ff4f7b"/>',
+      amulet: '<path d="M10 4l22 28L54 4" fill="none" stroke="#ffd45c" stroke-width="4"/><circle cx="32" cy="42" r="18" fill="#ffc62e"/><circle cx="32" cy="42" r="10" fill="#2fd0a0"/>',
+      sword: '<path d="M50 4l10 0 0 10-30 32-10-10Z" fill="#9ff3ff"/><path d="M12 30l22 22-5 5-22-22Z" fill="#ffd23f"/><path d="M14 44l6 6-10 10-6-6Z" fill="#8a5a2b"/>',
+      shield: '<path d="M8 8h48v22q-4 22-24 32Q12 52 8 30Z" fill="#3d6df2"/><path d="M29 14h6v40h-6ZM14 24h36v6H14Z" fill="#ffd23f"/>',
+      unicorn: '<path d="M20 58V32q2-18 22-16l16 20-6 8-14-4v18Z" fill="#fff"/><path d="M38 17L50 2l-4 19Z" fill="#ffd23f"/><path d="M22 20Q6 26 12 50q8-6 8-18Z" fill="#ff7ad0"/><circle cx="40" cy="28" r="3" fill="#1b1330"/>',
+      meteor: '<path d="M4 4l40 22-8 12ZM14 2l40 20-6 6ZM2 16l30 28-6 4Z" fill="#ff9d3c"/><circle cx="42" cy="42" r="17" fill="#8b6f66"/><circle cx="38" cy="38" r="5" fill="#5d473f"/><circle cx="49" cy="47" r="3" fill="#5d473f"/>',
+      planet: '<circle cx="32" cy="32" r="18" fill="#b07cff"/><ellipse cx="32" cy="34" rx="29" ry="8" fill="none" stroke="#ffd45c" stroke-width="4" transform="rotate(-18 32 34)"/>',
+      throne: '<path d="M14 4l9 8 9-8 9 8 9-8v34H14Z" fill="#ffc62e"/><path d="M20 18h24v22H20Z" fill="#c0264b"/><path d="M8 38h48v10H50v14h-6V48H20v14h-6V48H8Z" fill="#f0a81c"/>',
+      galaxy: '<circle cx="32" cy="32" r="27" fill="#25145c"/><path d="M12 38c4-24 40-26 38-6s-28 18-26 4 20-12 16-2" fill="none" stroke="#c9a6ff" stroke-width="4"/><circle cx="20" cy="18" r="2" fill="#fff"/><circle cx="46" cy="45" r="2" fill="#fff"/><circle cx="44" cy="15" r="3" fill="#ffd23f"/>',
+      heart_gift: P('M32 54C8 38 8 14 22 14c6 0 9 4 10 7 1-3 4-7 10-7 14 0 14 24-10 40Z','#ff5c8a') + P('M29 17h6v34l-3 3-3-3Z','#ffe08a'),
+      teddy: C(18,17,8,'#b9773f') + C(46,17,8,'#b9773f') + C(32,31,18,'#c98a4b') + C(32,37,8,'#f2d3a8') + eyes + C(32,34,2.5,'#1b1330') + P('M22 50l10 5 10-5v10l-10-5-10 5Z','#e8405a'),
+      rose: P('M30 34h4v26h-4Z','#3fae5a') + P('M32 50c8-10 14-7 16-6-3 9-10 10-16 6Z','#55c46d') + C(32,22,15,'#e23b55') + C(32,21,9,'#ff6178') + C(33,20,4,'#b81f3c'),
+      cake: P('M12 34h40v22H12Z','#f7a8c4') + P('M12 34h40v8q-5 6-10 0-5 6-10 0-5 6-10 0-5 6-10 0Z','#fff1f6') + P('M30 20h4v14h-4Z','#6fc3ff') + C(32,15,4,'#ffc93c'),
+      star_jar: P('M19 16h26v8c5 3 6 8 6 14v18q-19 6-38 0V38c0-6 1-11 6-14Z','#bfe9ff') + P('M19 10h26v7H19Z','#c58b52') + P('M32 30l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z','#ffd23f'),
+      rocket: P('M32 5c13 11 14 30 9 42H23C18 35 19 16 32 5Z','#eef2ff') + C(32,25,6,'#48b9ff') + P('M23 35l-10 18 11-5ZM41 35l10 18-11-5Z','#ff5468') + P('M26 48h12l-6 14Z','#ffb02e'),
+      diamond_ring: '<circle cx="32" cy="42" r="16" fill="none" stroke="#ffd45c" stroke-width="7"/>' + P('M20 16l6-9h12l6 9-12 14Z','#9ff3ff') + P('M20 16h24L32 30Z','#55d6f5'),
+      crystal_ball: C(32,28,21,'#a678ff') + C(25,20,6,'#e4d4ff') + P('M17 46h30l5 12H12Z','#d9a441'),
+      crown_nft: P('M9 48l-3-30 15 13 11-20 11 20 15-13-3 30Z','#ffd23f') + P('M10 50h44v8H10Z','#f0a81c') + C(32,40,4,'#ff4f7b') + C(19,42,3,'#48d9ff') + C(45,42,3,'#48d9ff'),
+      durov_cap: P('M10 40c0-34 44-34 44 0Z','#2f3b59') + P('M8 40h46q10 2 6 10-22-6-52-2Z','#1d2438') + C(32,14,3,'#8fa2d6'),
+      golden_ton: P('M8 14h48L32 58Z','#ffc62e') + P('M16 20h13v24ZM48 20H35v24Z','#fff0a8'),
+      mythic_phoenix: P('M32 60C18 48 2 42 5 14c9 12 15 10 21 18-3-14 1-22 6-28 5 6 9 14 6 28 6-8 12-6 21-18 3 28-13 34-27 46Z','#ff6a2b') + P('M32 52c-9-9-6-18 0-28 6 10 9 19 0 28Z','#ffd23f'),
+      clover: P('M30 34h4q0 18 8 24h-6q-6-8-6-24Z','#2f8f4e') + C(32,16,11,'#45c96a') + C(19,30,11,'#3bb85d') + C(45,30,11,'#3bb85d') + C(32,30,7,'#8ee6a4'),
+      snow_globe: C(32,28,22,'#cdeeff') + P('M32 12l12 26H20Z','#2f9e68') + C(22,18,2,'#fff') + C(43,23,2,'#fff') + P('M16 46h32l4 13H12Z','#c0475a'),
+      plush_owl: P('M12 20l4-14 12 8h8l12-8 4 14v24q-20 30-40 0Z','#8b6fd1') + C(24,28,9,'#fff') + C(40,28,9,'#fff') + eyes + P('M28 36h8l-4 8Z','#ffb02e'),
+      plush_cat: P('M12 32V8l14 11h12L52 8v24c4 34-44 34-40 0Z','#ffb56b') + eyes + P('M29 35h6l-3 4Z','#d9486b') + P('M8 38h14v2H8ZM42 38h14v2H42Z','#fff'),
+    };
+    const BG = { common: '#64748b,#1e293b', uncommon: '#22a06b,#0f3b30', rare: '#2f7de1,#15244f', epic: '#9b4dff,#2a1458', legendary: '#f59e0b,#5b2308', mythic: '#ff3d71,#4a0b3a' };
+    ITEM_POOL.forEach((it) => {
+      if (!ART[it.id]) return;
+      it.emoji = `<span style="display:inline-flex;width:1.5em;height:1.5em;border-radius:22%;vertical-align:middle;background:linear-gradient(145deg,${BG[it.rarity]});box-shadow:inset 0 0 0 1px #fff5"><svg viewBox="0 0 64 64" style="width:84%;height:84%;margin:auto">${ART[it.id]}</svg></span>`;
+    });
+
 
     const CASES = [
       { id: 'daily_free', name: 'Щоденний кейс', badge: '24Г', cat: 'free', price: 0, emoji: '🎁', grad: 'from-emerald-600/50 to-teal-950/80', border: 'border-emerald-400/50', items: ['heart_gift', 'teddy', 'rose', 'cake', 'star_jar'] },
       { id: 'free_nft', name: 'Безкошт. NFT Кейс', badge: '5 ДРУЗІВ', cat: 'free', shimmer: true, price: 0, isFreeNft: true, emoji: '🐸', grad: 'from-purple-600/70 via-fuchsia-700/60 to-amber-600/55', border: 'border-amber-300/65', items: ['rocket', 'diamond_ring', 'crystal_ball', 'plush_pepe', 'durov_cap'] },
+  { id: 'micro', name: 'Мікро', badge: 'NEW', cat: 'gifts', price: 40, emoji: '🍬', grad: 'from-pink-600/45 to-slate-950/80', border: 'border-pink-400/45', items: ['heart_gift', 'teddy'] },
+  { id: 'mini', name: 'Міні', badge: 'NEW', cat: 'gifts', price: 45, emoji: '🎈', grad: 'from-sky-600/45 to-slate-950/80', border: 'border-sky-400/45', items: ['heart_gift', 'teddy', 'rose'] },
       { id: 'starter', name: 'Стартовий', badge: 'НОВАЧКАМ', cat: 'gifts', price: 50, emoji: '📦', grad: 'from-sky-600/45 to-blue-950/80', border: 'border-sky-400/45', items: ['heart_gift', 'teddy', 'rose', 'cake', 'star_jar'] },
-      { id: 'cosmic', name: 'Космічний', badge: 'NEW', cat: 'gifts', price: 99, emoji: '🌙', grad: 'from-indigo-600/50 to-slate-950/80', border: 'border-indigo-400/50', items: ['teddy', 'rose', 'cake', 'star_jar', 'rocket'] },
+  { id: 'toys', name: 'Іграшки', badge: 'NEW', cat: 'gifts', price: 200, emoji: '🧸', grad: 'from-violet-600/45 to-slate-950/80', border: 'border-violet-400/45', items: ['teddy', 'clover', 'snow_globe', 'diamond_ring', 'plush_owl', 'plush_cat'] },
+  { id: 'magic', name: 'Магічний', badge: 'NEW', cat: 'gifts', price: 300, emoji: '🪄', grad: 'from-indigo-600/45 to-slate-950/80', border: 'border-indigo-400/45', items: ['candy', 'balloon', 'potion', 'lantern', 'trophy'] },
+  { id: 'legend', name: 'Легенди', badge: 'NEW', cat: 'premium', price: 2000, emoji: '🐉', grad: 'from-teal-600/45 to-slate-950/80', border: 'border-teal-400/45', items: ['lantern', 'trophy', 'ufo', 'dragon_egg'] },
+  { id: 'sweets', name: 'Смаколики', badge: 'NEW', cat: 'gifts', price: 75, emoji: '🍭', grad: 'from-cyan-600/45 to-slate-950/80', border: 'border-cyan-400/45', items: ['lollipop', 'apple', 'cookie', 'leaf', 'cherry', 'icecream', 'mushroom', 'bell'] },
+  { id: 'adventure', name: 'Пригоди', badge: 'NEW', cat: 'gifts', price: 200, emoji: '🧭', grad: 'from-cyan-600/45 to-slate-950/80', border: 'border-cyan-400/45', items: ['icecream', 'mushroom', 'bell', 'kite', 'cactus', 'gamepad', 'guitar', 'compass', 'anchor'] },
+  { id: 'treasure', name: 'Скарби', badge: 'NEW', cat: 'premium', price: 700, emoji: '🗝️', grad: 'from-cyan-600/45 to-slate-950/80', border: 'border-cyan-400/45', items: ['compass', 'anchor', 'camera', 'hourglass', 'magic_hat', 'headphones', 'amulet', 'sword', 'shield'] },
+  { id: 'space', name: 'Галактика', badge: 'NEW', cat: 'premium', price: 3000, emoji: '🪐', grad: 'from-cyan-600/45 to-slate-950/80', border: 'border-cyan-400/45', items: ['amulet', 'sword', 'shield', 'unicorn', 'meteor', 'planet', 'throne', 'galaxy'] },
+  { id: 'cosmic', name: 'Космічний', badge: 'NEW', cat: 'gifts', price: 99, emoji: '🌙', grad: 'from-indigo-600/50 to-slate-950/80', border: 'border-indigo-400/50', items: ['teddy', 'rose', 'cake', 'star_jar', 'rocket'] },
+      { id: 'winter', name: 'Новорічний', badge: '2027', cat: 'gifts', price: 130, emoji: '🎄', grad: 'from-emerald-600/45 to-red-950/80', border: 'border-emerald-400/45', items: ['heart_gift', 'teddy', 'cake', 'star_jar', 'rocket', 'crown_nft'] },
       { id: 'neon_hit', name: 'Неоновий', badge: 'ХІТ', cat: 'nft', shimmer: true, price: 150, emoji: '⚡', grad: 'from-purple-600/55 to-indigo-950/80', border: 'border-purple-400/55', items: ['rose', 'cake', 'star_jar', 'rocket', 'diamond_ring'] },
       { id: 'tg_gifts', name: 'Telegram Подарки', badge: 'GIFTS', cat: 'gifts', price: 220, emoji: '🧸', grad: 'from-pink-600/45 to-rose-950/80', border: 'border-pink-400/45', items: ['teddy', 'rose', 'cake', 'star_jar', 'rocket', 'diamond_ring'] },
       { id: 'moon_box', name: 'Луна', badge: 'MOON', cat: 'nft', price: 280, emoji: '🌕', grad: 'from-violet-600/50 to-indigo-950/80', border: 'border-violet-400/50', items: ['cake', 'star_jar', 'rocket', 'diamond_ring', 'crystal_ball'] },
       { id: 'pepe_hunt', name: 'Pepe Hunt', badge: 'ЛІМІТКА', cat: 'nft', shimmer: true, price: 350, emoji: '🐸', grad: 'from-lime-500/40 to-emerald-950/80', border: 'border-lime-400/50', items: ['star_jar', 'rocket', 'diamond_ring', 'plush_pepe', 'durov_cap'] },
+  { id: 'fox', name: 'Лисячий', badge: 'NEW', cat: 'nft', price: 400, emoji: '🦊', grad: 'from-orange-600/45 to-slate-950/80', border: 'border-orange-400/45', items: ['star_jar', 'rocket', 'diamond_ring', 'crystal_ball', 'crown_nft'] },
       { id: 'nft_prem', name: 'NFT Преміум', badge: 'РІДКІСНІ', cat: 'nft', price: 500, emoji: '🦄', grad: 'from-fuchsia-600/50 to-purple-950/80', border: 'border-fuchsia-400/50', items: ['rocket', 'diamond_ring', 'crystal_ball', 'crown_nft', 'plush_pepe'] },
       { id: 'legendary', name: 'Легендарний', badge: 'ТОП ДРОП', cat: 'premium', price: 750, emoji: '👑', grad: 'from-amber-600/50 to-yellow-950/80', border: 'border-amber-400/55', items: ['diamond_ring', 'crystal_ball', 'crown_nft', 'plush_pepe', 'durov_cap'] },
+  { id: 'aurora', name: 'Аврора', badge: 'NEW', cat: 'premium', price: 900, emoji: '🌌', grad: 'from-teal-600/45 to-slate-950/80', border: 'border-teal-400/45', items: ['diamond_ring', 'crystal_ball', 'crown_nft', 'plush_pepe', 'durov_cap'] },
       { id: 'mythic_vault', name: 'Mythic Vault', badge: 'MYTHIC', cat: 'premium', shimmer: true, price: 1200, emoji: '🔥', grad: 'from-rose-600/55 to-purple-950/80', border: 'border-rose-400/60', items: ['crystal_ball', 'crown_nft', 'plush_pepe', 'golden_ton', 'mythic_phoenix'] },
       { id: 'ton_royal', name: 'TON Royal', badge: 'TON', cat: 'premium', price: 1800, emoji: '💎', grad: 'from-cyan-600/50 to-blue-950/85', border: 'border-cyan-400/60', items: ['crown_nft', 'plush_pepe', 'durov_cap', 'golden_ton', 'mythic_phoenix'] },
       { id: 'comet', name: 'Комета', badge: 'VIP', cat: 'premium', price: 2500, emoji: '☄️', grad: 'from-orange-600/50 to-red-950/80', border: 'border-orange-400/55', items: ['plush_pepe', 'durov_cap', 'golden_ton', 'mythic_phoenix'] },
+  { id: 'phoenix', name: 'Фенікс', badge: 'NEW', cat: 'premium', price: 3500, emoji: '🦅', grad: 'from-red-600/45 to-slate-950/80', border: 'border-red-400/45', items: ['durov_cap','mythic_phoenix'] },
       { id: 'sp1nup_elite', name: 'Sp1nUp Elite', badge: 'VIP', cat: 'premium', shimmer: true, price: 5000, emoji: '🏆', grad: 'from-amber-500/60 via-purple-700/65 to-slate-950/85', border: 'border-amber-300/70', items: ['durov_cap', 'golden_ton', 'mythic_phoenix'] },
+  { id: 'jackpot', name: 'Джекпот', badge: 'NEW', cat: 'premium', price: 8000, emoji: '💰', grad: 'from-amber-600/45 to-slate-950/80', border: 'border-amber-400/45', items: ['golden_ton','mythic_phoenix'] },
     ];
 
-    const PROMO_CODES = { SP1NUP: 50, STAR2026: 100, NFTFREE: 25 };
+    const PROMO_CODES = { SP1NUP: 50, STAR2026: 100, NFTFREE: 25, FOX2027: 20 };
     const STREAK_REWARDS = [25, 40, 60, 85, 110, 150, 250];
     const SUPPORT_BOT_URL = 'https://t.me/sp1nUp_support_bot';
 
@@ -1302,7 +1415,7 @@
     }
 
     function getWeights(ids) {
-      const w = ids.map((id) => ({ common: 45, uncommon: 30, rare: 18, epic: 10, legendary: 5, mythic: 2 }[getItem(id).rarity] || 10));
+      const w = ids.map((id) => ({ common: 82, uncommon: 15, rare: 2.5, epic: 0.4, legendary: 0.08, mythic: 0.01 }[getItem(id).rarity] || 1));
       return { w, sum: w.reduce((a, b) => a + b, 0) };
     }
 
@@ -1385,7 +1498,7 @@
     });
 
     function showWinModal(entry, item) {
-      document.getElementById('winItemEmoji').textContent = item.emoji;
+      document.getElementById('winItemEmoji').innerHTML = item.emoji;
       document.getElementById('winItemName').textContent = item.name;
       document.getElementById('winItemValue').textContent = `${fmt(item.value)} ⭐`;
       document.getElementById('winItemSerial').textContent = `#${entry.serial}`;
@@ -1425,7 +1538,7 @@
     const getStakeVal = () => !upgradeStake ? 0 : (upgradeStake.type === 'stars' ? upgradeStake.amount : upgradeStake.item.value);
     const getChance = () => {
       const sv = getStakeVal(), tv = upgradeTarget ? upgradeTarget.value : 0;
-      return (!sv || !tv || tv <= sv) ? 0 : Math.max(1, Math.min(82, (sv / tv) * 94));
+      return (!sv || !tv || tv <= sv) ? 0 : Math.max(1, Math.min(60, (sv / tv) * 65));
     };
 
     function updateUpgradeUI() {
@@ -1544,22 +1657,26 @@
       if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl); else window.open(shareUrl, '_blank');
     });
 
-    document.getElementById('demoAddFriendBtn').addEventListener('click', () => {
-      state.referralsCount += 1;
-      state.referralEarned += 1;
-      state.balance += 1;
-      addTx({ kind: 'deposit', title: 'Реферальна нагорода (+1 друг)', amount: '+1 ⭐', status: 'Зараховано' });
-      // Auto-unlock pending NFTs once 5 friends invited!
-      if (state.referralsCount >= 5 && state.pendingNft.length > 0) {
-        const unlocked = state.pendingNft.splice(0, state.pendingNft.length);
-        unlocked.forEach((p) => state.inventory.unshift(p));
-        spawnConfetti(); haptic('success');
-        showToast(`Ура! 5 друзів запрошено — ${unlocked.length} NFT перенесено в інвентар!`);
-      } else {
-        haptic('light'); showToast(`+1 друг (тест)! Запрошено: ${state.referralsCount} / 5`);
-      }
-      saveState(); updateHeaderAndStats(); renderBonuses(); renderPendingNfts();
+    async function syncReferrals() {
+  if (!tg || !tg.initData) return;
+  try {
+    const res = await fetch('https://sp1nup-backend1.onrender.com/referrals', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: tg.initData })
     });
+    if (!res.ok) return;
+    const { count } = await res.json();
+    const added = Math.max(0, count - (state.refRewarded || 0));
+    state.refRewarded = Math.max(count, state.refRewarded || 0);
+    state.referralsCount = count; state.referralEarned = state.refRewarded; state.balance += added;
+    if (count >= 5) state.inventory.unshift(...state.pendingNft.splice(0));
+    saveState(); updateHeaderAndStats(); renderBonuses(); renderPendingNfts();
+    document.getElementById('bonusRefCount').textContent = count;
+    document.getElementById('bonusRefActive').textContent = count;
+    document.getElementById('bonusRefEarned').textContent = state.referralEarned;
+  } catch (e) { console.warn(e); }
+}
+syncReferrals();
     document.getElementById('bonusOpenFreeNftBtn').addEventListener('click', () => openCaseModal('free_nft'));
 
     document.getElementById('applyPromoBtn').addEventListener('click', () => {
@@ -1610,7 +1727,22 @@
       saveState(); updateHeaderAndStats(); renderEarn(); spawnConfetti(); showToast(`+${rew} ⭐!`);
     });
 
-    const tapClick = () => { state.balance += 1; saveState(); updateHeaderAndStats(); playBeep(720, 0.03); haptic('light'); };
+    const TAP_COOLDOWN = 24 * 3600 * 1000;
+function renderClicker() {
+  const left = TAP_COOLDOWN - (Date.now() - (state.lastTapAt || 0));
+  const btn = document.getElementById('demoClickerBtn');
+  const circle = document.getElementById('demoClickerCircle');
+  btn.disabled = circle.disabled = left > 0;
+  btn.style.opacity = circle.style.opacity = left > 0 ? '0.5' : '1';
+  const h = Math.floor(left / 3600000), m = Math.ceil((left % 3600000) / 60000);
+  btn.textContent = left > 0 ? `Через ${h}г ${m === 60 ? 59 : m}хв` : 'Тапнути (+1 ⭐)';
+}
+const tapClick = () => {
+  if (Date.now() - (state.lastTapAt || 0) < TAP_COOLDOWN) { showToast('Тапнути можна раз на 24 години'); return; }
+  state.lastTapAt = Date.now(); state.balance += 1;
+  saveState(); updateHeaderAndStats(); renderClicker(); playBeep(720, 0.03); haptic('light');
+};
+renderClicker(); setInterval(renderClicker, 30000);
     document.getElementById('demoClickerBtn').addEventListener('click', tapClick);
     document.getElementById('demoClickerCircle').addEventListener('click', tapClick);
 
@@ -1738,11 +1870,24 @@
     }
     document.querySelectorAll('.wd-tab-btn').forEach((b) => b.addEventListener('click', () => setWdTab(b.dataset.wdTab)));
     document.getElementById('closeWithdrawModal').addEventListener('click', () => document.getElementById('withdrawModal').classList.replace('flex', 'hidden'));
-    document.getElementById('confirmWithdrawBtn').addEventListener('click', () => {
+    document.getElementById('confirmWithdrawBtn').addEventListener('click', async () => {
       const addr = document.getElementById('wdAddressInput').value.trim();
       if (wdTab === 'tg' && !/^@[a-zA-Z0-9_]{4,}$/.test(addr)) { showToast('Введіть коректний @username'); return; }
       if (wdTab === 'ton' && !/^(UQ|EQ)[a-zA-Z0-9_-]{20,}$/.test(addr)) { showToast('Введіть коректну TON-адресу'); return; }
-      const idx = state.inventory.findIndex((x) => x.uid === wdSelectedUid); if (idx === -1) return;
+      const btn = document.getElementById('confirmWithdrawBtn');
+      const found = state.inventory.find((x) => x.uid === wdSelectedUid); if (!found || btn.disabled) return;
+      if (found.isPending) { showToast('Спочатку запроси 5 друзів'); return; }
+      if (!tg || !tg.initData) { showToast('Відкрий через Telegram'); return; }
+      btn.disabled = true; showToast('Надсилаю заявку…');
+      try {
+        const res = await fetch('https://sp1nup-backend1.onrender.com/withdraw', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ initData: tg.initData, uid: found.uid, address: addr, item: `${getItem(found.itemId).name} #${found.serial} (${getItem(found.itemId).value} ⭐)` })
+        });
+        if (!res.ok) throw new Error(res.status);
+      } catch (e) { showToast('Не вдалося надіслати заявку, спробуй ще раз'); return; }
+      finally { btn.disabled = false; }
+      const idx = state.inventory.findIndex((x) => x.uid === found.uid); if (idx === -1) return;
       const entry = state.inventory.splice(idx, 1)[0]; const it = getItem(entry.itemId); const txId = genTxId();
       state.transactions.unshift({ id: txId, kind: 'withdraw', title: `Вивід ${it.name} #${entry.serial}`, amount: addr.length > 14 ? addr.slice(0, 7) + '…' + addr.slice(-4) : addr, status: 'В обробці', time: nowTime() });
       saveState(); updateHeaderAndStats(); renderInventory(); renderHistory(); showToast(`Заявку ${txId} створено!`);
@@ -1762,5 +1907,71 @@
     // INIT
     initUser(); updateHeaderAndStats(); renderTicker(); renderCases(); renderBonuses(); renderEarn(); renderInventory(); renderHistory(); renderPendingNfts(); updateUpgradeUI();
   </script>
+
+<button id="bjOpenBtn" class="fixed right-3 bottom-24 z-40 btn-gold px-4 py-2.5 rounded-full text-xs font-black text-slate-950">🃏 Блекджек</button>
+<div id="bjModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-3">
+  <div class="glass rounded-3xl p-4 w-full max-w-sm space-y-3 text-center text-white">
+    <div class="flex justify-between items-center"><b>Блекджек</b><button id="bjClose" class="w-8 h-8 rounded-xl bg-white/10">✕</button></div>
+    <div class="text-xs text-slate-300">Дилер: <span id="bjDs"></span></div><div id="bjD" class="text-2xl min-h-[36px]"></div>
+    <div class="text-xs text-slate-300">Ти: <span id="bjPs"></span></div><div id="bjP" class="text-2xl min-h-[36px]"></div>
+    <div id="bjMsg" class="text-sm font-black text-amber-300">Блекджек платить 3:2, дилер зупиняється на 17</div>
+    <input id="bjBet" type="number" min="2" step="1" value="10" class="w-full px-3 py-2 rounded-2xl bg-black/45 border border-white/15 text-center">
+    <button id="bjDeal" class="btn-purple w-full py-3 rounded-2xl font-black">Роздати</button>
+    <div class="flex gap-2"><button id="bjHit" class="flex-1 py-3 rounded-2xl bg-white/10 font-black" disabled>Ще</button><button id="bjStand" class="flex-1 py-3 rounded-2xl bg-white/10 font-black" disabled>Досить</button></div>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let deck = [], me = [], dealer = [], bet = 0, playing = false;
+  const newDeck = () => {
+    const d = [];
+    for (const s of ['♠','♥','♦','♣']) for (const r of ['A','2','3','4','5','6','7','8','9','10','J','Q','K']) d.push({ r, s });
+    for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    return d;
+  };
+  const score = (h) => {
+    let sum = 0, aces = 0;
+    for (const c of h) { if (c.r === 'A') { aces++; sum += 11; } else sum += ['J','Q','K'].includes(c.r) ? 10 : Number(c.r); }
+    while (sum > 21 && aces--) sum -= 10;
+    return sum;
+  };
+  const show = (hide) => {
+    const f = (c) => c.r + c.s;
+    $('bjP').textContent = me.map(f).join(' '); $('bjPs').textContent = score(me);
+    $('bjD').textContent = hide ? f(dealer[0]) + ' 🂠' : dealer.map(f).join(' ');
+    $('bjDs').textContent = hide ? '?' : score(dealer);
+  };
+  const controls = () => { $('bjHit').disabled = $('bjStand').disabled = !playing; $('bjDeal').disabled = $('bjBet').disabled = playing; };
+  const finish = () => {
+    playing = false;
+    const p = score(me), d = score(dealer), pn = p === 21 && me.length === 2, dn = d === 21 && dealer.length === 2;
+    let pay = 0, msg = 'Програш';
+    if (p > 21) msg = 'Перебір';
+    else if (pn && !dn) { pay = bet + Math.floor(bet * 1.5); msg = 'Блекджек!'; }
+    else if (dn && !pn) msg = 'У дилера блекджек';
+    else if (d > 21 || p > d) { pay = bet * 2; msg = 'Виграш!'; }
+    else if (p === d) { pay = bet; msg = 'Нічия, ставку повернуто'; }
+    state.balance += pay; saveState(); updateHeaderAndStats();
+    $('bjMsg').textContent = pay > bet ? `${msg} +${pay - bet} ⭐` : msg;
+    show(false); controls();
+  };
+  const stand = () => { while (score(dealer) < 17) dealer.push(deck.pop()); finish(); };
+  $('bjDeal').addEventListener('click', () => {
+    const v = Number($('bjBet').value);
+    if (playing) return;
+    if (!Number.isInteger(v) || v < 2) { showToast('Мінімальна ставка 2 ⭐'); return; }
+    if (v > state.balance) { showToast('Недостатньо ⭐'); return; }
+    bet = v; state.balance -= bet; state.turnover += bet; saveState(); updateHeaderAndStats();
+    deck = newDeck(); me = [deck.pop(), deck.pop()]; dealer = [deck.pop(), deck.pop()]; playing = true;
+    $('bjMsg').textContent = 'Твій хід'; show(true); controls();
+    if (score(me) === 21 || score(dealer) === 21) finish();
+  });
+  $('bjHit').addEventListener('click', () => { if (!playing) return; me.push(deck.pop()); show(true); if (score(me) > 21) finish(); else if (score(me) === 21) stand(); });
+  $('bjStand').addEventListener('click', () => { if (playing) stand(); });
+  $('bjOpenBtn').addEventListener('click', () => $('bjModal').classList.replace('hidden', 'flex'));
+  $('bjClose').addEventListener('click', () => { if (!playing) $('bjModal').classList.replace('flex', 'hidden'); });
+})();
+</script>
 </body>
 </html>
