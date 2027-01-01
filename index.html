@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+  <style>html{background:#12102e}</style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Sp1nUp (@sp1nUp) — Кейси, NFT та Telegram Stars</title>
   <!-- Telegram WebApp SDK -->
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -295,8 +294,71 @@ body input{background:#05061299;border-color:#a79bff33}
 @media (prefers-reduced-motion:reduce){#snow{display:none}}
 </style>
 <style>.spin-logo g{transform-origin:20px 20px;animation:wheel 3s linear infinite}</style>
+<style>
+.nft-art::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:.06em;background:conic-gradient(from var(--a,0deg),#fff,#67e8f9,#c084fc,#fcd34d,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.nft-art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff59 50%,transparent 60%) 0 0/260% 100%;animation:sheen 3.5s linear infinite;pointer-events:none}
+.nft-legendary,.nft-mythic{animation:holo 4s linear infinite}
+@keyframes sheen{from{background-position:150% 0}to{background-position:-50% 0}}
+@keyframes holo{50%{filter:brightness(1.18) saturate(1.25)}}
+</style>
+<style id="soft-ui">
+.nft-art{border-radius:50%!important;box-shadow:0 0 22px #a78bfa66,inset 0 -6px 14px #0005!important}
+.nft-art::before{display:none}
+.nft-art svg>path[opacity=".28"]{display:none}
+body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,body .si-btn{border:0!important;border-radius:28px;background:radial-gradient(circle at 50% 30%,#8b7cff38,#ffffff08 55%,transparent 80%)!important;box-shadow:none!important}
+body #rouletteStrip>[class*="rarity-"],body #inventoryGrid>[class*="rarity-"],body #caseDropsList>[class*="rarity-"]{box-shadow:inset 0 -2px 0 #a78bfa55!important}
+body #casesGrid .case-card{border:0;border-radius:34px;box-shadow:0 18px 34px #0006}
+body #casesGrid .case-card>div:last-child{border:0;border-radius:999px}
+body .glass{border-color:transparent;border-radius:30px}
+</style>
+<style id="no-tiles">
+.nft-art{background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;animation:none!important}
+.nft-art::after{display:none}
+body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,body .si-btn{background:none!important;border:0!important;box-shadow:none!important}
+.nft-art img{inset:0!important;width:100%!important;height:100%!important}
+</style>
+<style>
+#bjP,#bjD{display:flex;justify-content:center;min-height:92px;padding-left:18px}
+.pc{position:relative;flex:none;width:62px;height:90px;margin-left:-14px;border-radius:9px;background:linear-gradient(160deg,#fff,#e4e7f2);color:#14162b;box-shadow:-3px 5px 12px #0009;animation:deal .35s ease-out}
+.pc.red{color:#d11f3f}
+.pc b{position:absolute;top:5px;left:6px;font-size:14px;line-height:1.05;text-align:center}
+.pc i{position:absolute;right:7px;bottom:4px;font-style:normal;font-size:34px}
+.pc.back{background:repeating-linear-gradient(45deg,#4c1d95 0 5px,#6d28d9 5px 10px);border:4px solid #fff}
+@keyframes deal{from{opacity:0;transform:translateY(-24px) rotate(-10deg)}}
+</style>
 </head>
 <body class="flex justify-center">
+<div id="splash" role="status" aria-label="Завантаження">
+  <style>
+  html{background:#12102e}
+  #splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(circle at 50% 40%,#3b2390,#12102e 65%,#07081a);color:#fff;font:900 34px system-ui,sans-serif;transition:opacity .5s,visibility .5s;animation:spOut .5s 9s forwards}
+  #splash.done{opacity:0;visibility:hidden}
+  #splash i{width:96px;height:96px;border-radius:50%;background:conic-gradient(#ffc53d,#ff3d71,#7c3aed,#5eead4,#ffc53d);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%);animation:spSpin 1s linear infinite}
+  #splash b{color:#ffb21e}
+  #splash u{width:160px;height:6px;border-radius:9px;background:#fff2 linear-gradient(90deg,#a855f7,#ffc53d) no-repeat 0 0/0 100%;animation:spBar 2s ease-out forwards}
+  @keyframes spSpin{to{transform:rotate(360deg)}}
+  @keyframes spBar{to{background-size:100% 100%}}
+  @keyframes spOut{to{opacity:0;visibility:hidden}}
+  </style>
+  <div class="sp-orb"><i></i><svg viewBox="0 0 40 40" width="86" height="86" aria-hidden="true"><path fill="#fff" d="M20 7l4 9 10 1-7.500 6.600 2.200 9.800L20 28l-8.700 5.400 2.200-9.800L6 17l10-1z"/></svg></div>
+  <span class="sp-name">Sp1n<b>Up</b></span><u></u><small class="sp-pct">0%</small>
+  <style>
+  #splash{overflow:hidden}
+  #splash::before{content:"";position:absolute;inset:-50%;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ffd45e 1px,transparent 1.8px);background-size:70px 70px,113px 113px;background-position:0 0,30px 40px;opacity:.35;animation:spSpin 60s linear infinite}
+  #splash>*{position:relative}
+  .sp-orb{width:170px;height:170px;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 60px #7c3aed99,inset 0 0 40px #7c3aed66;animation:spBeat 1.6s ease-in-out infinite}
+  .sp-orb>*{grid-area:1/1}
+  #splash .sp-orb i{width:170px;height:170px;-webkit-mask:radial-gradient(circle,transparent 66%,#000 67%);mask:radial-gradient(circle,transparent 66%,#000 67%);animation-duration:1.4s}
+  .sp-orb svg{filter:drop-shadow(0 0 14px #ffc53d)}
+  .sp-name{font-size:42px;letter-spacing:-1px;text-shadow:0 4px 24px #a855f7;animation:spUp .7s ease-out}
+  .sp-pct{font-size:12px;color:#c4b5fd}
+  @keyframes spBeat{50%{transform:scale(1.07)}}
+  @keyframes spUp{from{opacity:0;transform:translateY(24px)}}
+  </style>
+</div>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
   <div class="app-shell w-full max-w-[460px] relative flex flex-col border-x border-white/5 shadow-2xl">
 
     <!-- Floating Starfield & Nebulae -->
@@ -1226,11 +1288,58 @@ body input{background:#05061299;border-color:#a79bff33}
       plush_cat: P('M12 32V8l14 11h12L52 8v24c4 34-44 34-40 0Z','#ffb56b') + eyes + P('M29 35h6l-3 4Z','#d9486b') + P('M8 38h14v2H8ZM42 38h14v2H42Z','#fff'),
     };
     const BG = { common: '#64748b,#1e293b', uncommon: '#22a06b,#0f3b30', rare: '#2f7de1,#15244f', epic: '#9b4dff,#2a1458', legendary: '#f59e0b,#5b2308', mythic: '#ff3d71,#4a0b3a' };
+    // Малюнки для зірок і коробка для приза без власної ілюстрації
+    const STAR = 'M32 8l7 15 16 2-12 11 3 17-14-8-14 8 3-17L9 25l16-2Z';
+    ART.star_1 = P(STAR, '#ffc53d');
+    ART.star_3 = `<g transform="translate(-4 14) scale(.6)">${P(STAR, '#ffb02e')}</g><g transform="translate(30 14) scale(.6)">${P(STAR, '#ffb02e')}</g><g transform="translate(6 -4) scale(.8)">${P(STAR, '#ffd45e')}</g>`;
+    ART.plush_pepe = ART.plush_pepe || ART.gift_box;
+
+    // Об'єм: кожен плаский колір перетворюється на градієнт із контуром
+    const shades = new Set();
+    const mix = (hex, to, k) => {
+      const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join('') : hex.slice(1, 7);
+      return '#' + [0, 2, 4].map((o) => Math.round(parseInt(h.slice(o, o + 2), 16) * (1 - k) + to * k).toString(16).padStart(2, '0')).join('');
+    };
+    Object.keys(ART).forEach((id) => {
+      ART[id] = ART[id].replace(/fill="(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})"/g, (m, hex) => {
+        shades.add(hex);
+        return `fill="url(#g${hex.slice(1)})" stroke="${mix(hex, 0, 0.5)}" stroke-width=".8" stroke-linejoin="round"`;
+      });
+    });
+    document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[...shades].map((h) => `<linearGradient id="g${h.slice(1)}" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${mix(h, 255, 0.55)}"/><stop offset=".45" stop-color="${mix(h, 255, 0)}"/><stop offset="1" stop-color="${mix(h, 0, 0.4)}"/></linearGradient>`).join('')}</defs></svg>`);
+    const RAYS = Array.from({ length: 12 }, (_, n) => `<path d="M32 32L29 -4h6Z" fill="#fff" opacity=".13" transform="rotate(${n * 30} 32 32)"/>`).join('');
+    const SPARK = (x, y, k) => `<path d="M0-5L1.3-1.3 5 0 1.3 1.3 0 5-1.3 1.3-5 0-1.3-1.3Z" fill="#fff" transform="translate(${x} ${y}) scale(${k})"/>`;
+
     ITEM_POOL.forEach((it) => {
       if (!ART[it.id]) return;
-      it.emoji = `<span style="display:inline-flex;position:relative;width:1.7em;height:1.7em;border-radius:24%;vertical-align:middle;background:radial-gradient(circle at 30% 20%,#fff7,transparent 55%),linear-gradient(145deg,${BG[it.rarity]});box-shadow:inset 0 0 0 1px #fff6,inset 0 -5px 10px #0006,0 3px 10px #0006"><svg viewBox="0 0 64 64" style="width:80%;height:80%;margin:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))">${ART[it.id]}</svg>${it.type === 'NFT' ? '<span style="position:absolute;top:4%;right:8%;font-size:.3em;color:#fff">✦</span>' : ''}</span>`;
+      it.emoji = `<span style="display:inline-flex;position:relative;width:1.85em;height:1.85em;overflow:hidden;border-radius:24%;vertical-align:middle;background:radial-gradient(circle at 30% 20%,#fff7,transparent 55%),linear-gradient(145deg,${BG[it.rarity]});box-shadow:inset 0 0 0 1px #fff6,inset 0 -5px 10px #0006,0 3px 10px #0006"><svg viewBox="0 0 64 64" style="width:80%;height:80%;margin:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))">${RAYS}<ellipse cx="32" cy="59" rx="19" ry="3.500" fill="#000" opacity=".35"/>${ART[it.id]}${SPARK(11, 14, 0.9)}${SPARK(53, 44, 0.6)}</svg>${it.type === 'NFT' ? '<span style="position:absolute;top:4%;right:8%;font-size:.3em;color:#fff">✦</span>' : ''}</span>`;
     });
 
+
+    // NFT-стиль: свій колір фону для кожного предмета, візерунок і голографічна рамка
+    const PATTERN = [[10,10],[32,5],[54,10],[5,32],[59,32],[10,54],[54,54]].map(([x, y]) => `<path d="M${x} ${y - 3}l2.500 3-2.500 3-2.500-3Z" fill="#fff" opacity=".28"/>`).join('');
+    ITEM_POOL.forEach((it, n) => {
+      const hue = (n * 47) % 360;
+      it.emoji = it.emoji
+        .replace('<span style=', `<span class="nft-art nft-${it.rarity}" style=`)
+        .replace(/background:radial-gradient[^;]*;/, `background:radial-gradient(circle at 50% 42%,hsl(${hue} 85% 68%),hsl(${hue} 70% 38%) 55%,hsl(${(hue + 40) % 360} 65% 16%));`)
+        .replace(/(<svg viewBox="0 0 64 64"[^>]*>)/, `$1${PATTERN}`);
+    });
+
+    // 2D-ілюстрації Microsoft Fluent Emoji Color (MIT). Якщо картинка не завантажиться, лишиться власний малюнок
+    "heart_gift:Heart with ribbon,teddy:Teddy bear,toy_bear:Teddy bear,gift_box:Wrapped gift,rose:Rose,eternal_rose:Rose,cake:Birthday cake,homemade_cake:Shortcake,bouquet:Bouquet,std_rocket:Rocket,champagne:Bottle with popping cork,trophy:Trophy,std_ring:Ring,diamond_ring:Ring,signet_ring:Ring,bonded_ring:Ring,diamond:Gem stone,ion_gem:Gem stone,astral_shard:Gem stone,star_1:Star,star_3:Glowing star,crystal_ball:Crystal ball,candy:Candy,potion:Alembic,lollipop:Lollipop,input_key:Old key,spy_mushroom:Mushroom,evil_eye:Nazar amulet,jelly_bunny:Rabbit face,sakura:Cherry blossom,skull:Skull,genie_lamp:Diya lamp,neko_helmet:Cat face,scared_cat:Weary cat,cigar:Cigarette,voodoo:Nesting dolls,swiss_watch:Watch,perfume:Lotion bottle,loot_bag:Money bag,heroic_helmet:Military helmet,peach:Peach,heart_locket:Heart with arrow,cookie:Cookie,sword:Crossed swords,bell:Bell,amulet:Prayer beads,icecream:Soft ice cream,durov_cap:Billed cap".split(',').forEach((pair) => {
+      const [id, name] = pair.split(':');
+      const url = `https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/${encodeURIComponent(name)}/Color/${name.toLowerCase().replaceAll(' ', '_')}_color.svg`;
+      const it = ITEM_POOL.find((x) => x.id === id);
+      if (it) it.emoji = it.emoji.replace('</svg>', `</svg><img src="${url}" alt="" style="position:absolute;inset:9%;width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 4px 4px #0008)" onload="this.previousElementSibling.style.visibility='hidden'" onerror="this.remove()">`);
+    });
+
+    // Власні реалістичні картинки (PNG без фону): покладіть поруч з index.html і впишіть тут
+    const MY_IMAGES = { /* teddy: 'img/teddy.png', rose: 'img/rose.png' */ };
+    Object.entries(MY_IMAGES).forEach(([id, src]) => {
+      const it = ITEM_POOL.find((x) => x.id === id);
+      if (it) it.emoji = `<span class="nft-art" style="display:inline-flex;position:relative;width:1.85em;height:1.85em;vertical-align:middle"><img src="${src}" alt="" style="position:absolute;object-fit:contain"></span>`;
+    });
 
     const CASES = [
       { id: 'daily_free', name: 'Щоденний кейс', badge: '24Г', cat: 'free', price: 0, emoji: '🎁', grad: 'from-emerald-600/50 to-teal-950/80', border: 'border-emerald-400/50', items: ['star_1', 'star_3', 'heart_gift', 'teddy', 'rose', 'cake', 'star_jar'] },
@@ -1456,7 +1565,8 @@ body input{background:#05061299;border-color:#a79bff33}
       const users = ['U.192', 'U.843', 'U.421', 'U.509', 'U.711', 'U.304'];
       const arr = [];
       for (let i = 0; i < 12; i++) {
-        const it = ITEM_POOL[Math.floor(Math.random() * ITEM_POOL.length)];
+        const shown = ITEM_POOL.filter((x) => TG.has(x.id));
+      const it = shown[Math.floor(Math.random() * shown.length)];
         arr.push(`<div class="glass rounded-2xl px-2.5 py-1.5 flex items-center gap-2 shrink-0 border border-white/10">
           <span class="text-xl">${it.emoji}</span>
           <div class="leading-tight">
@@ -1523,13 +1633,18 @@ body input{background:#05061299;border-color:#a79bff33}
       }));
     }
 
+    // Лише подарунки, які є в Telegram (плюс зірки). Решта лишається тільки для старих інвентарів.
+    const TG = new Set('star_1 star_3 heart_gift teddy gift_box rose cake bouquet std_rocket champagne trophy std_ring diamond diamond_ring crystal_ball plush_pepe durov_cap snow_globe candy potion lollipop jester_hat homemade_cake witch_hat input_key spy_mushroom santa_hat evil_eye jelly_bunny sakura skull eternal_rose toy_bear genie_lamp signet_ring neko_helmet bonded_ring cigar voodoo swiss_watch ion_gem perfume astral_shard loot_bag heroic_helmet scared_cat peach heart_locket cookie sword bell amulet icecream'.split(' '));
+    Object.entries({ heart_gift: 'Heart', rose: 'Rose', std_ring: 'Ring', trophy: 'Trophy', lollipop: 'Lol Pop', cookie: 'Ginger Cookie', sword: 'Light Sword', bell: 'Jingle Bells', amulet: 'Faith Amulet' }).forEach(([id, name]) => { getItem(id).name = name; });
+    CASES.forEach((c) => { c.items = c.items.filter((id) => TG.has(id)); });
+
     const RTP = 0.30; // середня вартість виграшу = 30% ціни кейса
 
     // Платні кейси: додаємо дешеві предмети та більше NFT
     CASES.forEach((c) => {
       if (!c.price) return;
       const target = c.price * RTP;
-      const free = ITEM_POOL.filter((it) => !c.items.includes(it.id)).sort((x, y) => x.value - y.value);
+      const free = ITEM_POOL.filter((it) => TG.has(it.id) && !c.items.includes(it.id)).sort((x, y) => x.value - y.value);
       const have = c.items.filter((id) => getItem(id).value < target).length;
       const cheap = free.filter((it) => it.value < target).slice(-Math.max(0, 3 - have) || free.length);
       const nft = free.filter((it) => it.type === 'NFT' && it.value > c.price && it.value <= c.price * 40);
@@ -1733,7 +1848,7 @@ body input{background:#05061299;border-color:#a79bff33}
     document.querySelectorAll('.mult-btn').forEach((b) => b.addEventListener('click', () => {
       if (!upgradeStake) { showToast('Спочатку обери ставку або баланс!'); return; }
       const desired = getStakeVal() * Number(b.dataset.mult);
-      const best = ITEM_POOL.filter((i) => i.value > getStakeVal()).sort((a, c) => Math.abs(a.value - desired) - Math.abs(c.value - desired))[0];
+      const best = ITEM_POOL.filter((i) => TG.has(i.id) && i.value > getStakeVal()).sort((a, c) => Math.abs(a.value - desired) - Math.abs(c.value - desired))[0];
       if (best) { upgradeTarget = best; updateUpgradeUI(); }
     }));
 
@@ -1751,7 +1866,7 @@ body input{background:#05061299;border-color:#a79bff33}
     document.getElementById('chooseTargetBtn').addEventListener('click', () => {
       const body = document.getElementById('selectModalBody');
       document.getElementById('selectModalTitle').textContent = 'Виберіть подарунок для апгрейду';
-      body.innerHTML = `<div class="grid grid-cols-2 gap-2">${ITEM_POOL.filter((i) => i.value > getStakeVal()).map((it) => `<button data-t="${it.id}" class="ti-btn p-2.5 rounded-xl bg-[#1a1f45] border rarity-${it.rarity} text-center"><div class="text-2xl">${it.emoji}</div><div class="text-[11px] font-bold text-white truncate">${it.name}</div><div class="text-[10px] text-amber-300">${fmt(it.value)} ⭐</div></button>`).join('')}</div>`;
+      body.innerHTML = `<div class="grid grid-cols-2 gap-2">${ITEM_POOL.filter((i) => TG.has(i.id) && i.value > getStakeVal()).map((it) => `<button data-t="${it.id}" class="ti-btn p-2.5 rounded-xl bg-[#1a1f45] border rarity-${it.rarity} text-center"><div class="text-2xl">${it.emoji}</div><div class="text-[11px] font-bold text-white truncate">${it.name}</div><div class="text-[10px] text-amber-300">${fmt(it.value)} ⭐</div></button>`).join('')}</div>`;
       body.querySelectorAll('.ti-btn').forEach((b) => b.addEventListener('click', () => { upgradeTarget = getItem(b.dataset.t); document.getElementById('selectModal').classList.replace('flex', 'hidden'); updateUpgradeUI(); }));
       document.getElementById('selectModal').classList.replace('hidden', 'flex');
     });
@@ -2085,6 +2200,7 @@ renderClicker(); setInterval(renderClicker, 30000);
     }
 
     // INIT
+
     initUser(); updateHeaderAndStats(); renderTicker(); renderCases(); renderBonuses(); renderEarn(); renderInventory(); renderHistory(); renderPendingNfts(); updateUpgradeUI();
   </script>
 
@@ -2116,10 +2232,21 @@ renderClicker(); setInterval(renderClicker, 30000);
     while (sum > 21 && aces--) sum -= 10;
     return sum;
   };
+  const card = (c) => `<span class="pc${'♥♦'.includes(c.s) ? ' red' : ''}"><b>${c.r}<br>${c.s}</b><i>${c.s}</i></span>`;
+  const back = '<span class="pc back"></span>';
+  const draw = (el, cards) => {
+    const node = $(el);
+    if (node.children.length > cards.length) node.innerHTML = '';
+    cards.forEach((html, i) => {
+      const old = node.children[i];
+      if (!old) node.insertAdjacentHTML('beforeend', html);
+      else if (old.outerHTML.replace(/&nbsp;/g, '') !== html) old.outerHTML = html;
+    });
+  };
   const show = (hide) => {
-    const f = (c) => c.r + c.s;
-    $('bjP').textContent = me.map(f).join(' '); $('bjPs').textContent = score(me);
-    $('bjD').textContent = hide ? f(dealer[0]) + ' 🂠' : dealer.map(f).join(' ');
+    draw('bjP', me.map(card));
+    $('bjPs').textContent = score(me);
+    draw('bjD', hide ? [card(dealer[0]), back] : dealer.map(card));
     $('bjDs').textContent = hide ? '?' : score(dealer);
   };
   const controls = () => { $('bjHit').disabled = $('bjStand').disabled = !playing; $('bjDeal').disabled = $('bjBet').disabled = playing; };
@@ -2144,7 +2271,7 @@ renderClicker(); setInterval(renderClicker, 30000);
     if (!Number.isInteger(v) || v < 2) { showToast('Мінімальна ставка 2 ⭐'); return; }
     if (v > state.balance) { showToast('Недостатньо ⭐'); return; }
     bet = v; state.balance -= bet; state.turnover += bet; saveState(); updateHeaderAndStats();
-    deck = newDeck(); me = [deck.pop(), deck.pop()]; dealer = [deck.pop(), deck.pop()]; playing = true;
+    $('bjP').innerHTML = $('bjD').innerHTML = ''; deck = newDeck(); me = [deck.pop(), deck.pop()]; dealer = [deck.pop(), deck.pop()]; playing = true;
     $('bjMsg').textContent = 'Твій хід'; show(true); controls();
     if (score(me) === 21 || score(dealer) === 21) finish();
   });
@@ -2179,6 +2306,18 @@ document.getElementById('promoOpenBtn').addEventListener('click', () => {
     }
     requestAnimationFrame(draw);
   })();
+})();
+</script>
+<script>
+(() => {
+  const start = Date.now();
+  const pct = document.querySelector('.sp-pct');
+  const timer = setInterval(() => {
+    const p = Math.min(100, Math.round((Date.now() - start) / 15));
+    pct.textContent = p + '%';
+    if (p === 100) clearInterval(timer);
+  }, 60);
+  addEventListener('load', () => setTimeout(() => document.getElementById('splash').classList.add('done'), Math.max(0, 1500 - (Date.now() - start))));
 })();
 </script>
 </body>
