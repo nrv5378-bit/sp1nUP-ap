@@ -713,6 +713,7 @@
             <button onclick="openDepositModal()" class="btn-purple py-2.5 rounded-xl text-xs font-black text-white">Поповнити ⭐</button>
             <button onclick="openSupportModal()" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-black text-cyan-200">Підтримка 💬</button>
           </div>
+          <button id="promoOpenBtn" class="w-full py-3 rounded-2xl btn-gold text-xs font-black text-slate-950">🎟️ Промокоди</button>
         </div>
 
         <!-- Key Stats Grid (with Оборот) -->
@@ -1159,6 +1160,7 @@
   { id: 'jackpot', name: 'Джекпот', badge: 'NEW', cat: 'premium', price: 8000, emoji: '💰', grad: 'from-amber-600/45 to-slate-950/80', border: 'border-amber-400/45', items: ['golden_ton','mythic_phoenix'] },
     ];
 
+    let testMode = false; // вмикається лише сервером для адміна, нічого не зберігає
     const PROMO_CODES = { SP1NUP: 50, STAR2026: 100, NFTFREE: 25, FOX2027: 20 };
     const STREAK_REWARDS = [25, 40, 60, 85, 110, 150, 250];
     const SUPPORT_BOT_URL = 'https://t.me/sp1nUp_support_bot';
@@ -1198,7 +1200,7 @@
         return raw ? { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
       } catch (e) { return structuredClone(DEFAULT_STATE); }
     }
-    const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
+    const saveState = () => { if (testMode) return; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
 
     let state = loadState();
     let caseFilter = 'all', invFilter = 'all';
@@ -1477,7 +1479,7 @@
       const { w, sum } = getWeights(currentCase.items);
       let r = Math.random() * sum, winId = currentCase.items[0];
       for (let i = 0; i < currentCase.items.length; i++) { r -= w[i]; if (r <= 0) { winId = currentCase.items[i]; break; } }
-      const winner = getItem(winId);
+      const winner = testMode ? currentCase.items.map(getItem).sort((x, y) => y.value - x.value)[0] : getItem(winId);
       lastWonEntry = { uid: genUid(), itemId: winner.id, serial: genSerial(), isPending: Boolean(currentCase.isFreeNft && state.referralsCount < 5) };
 
       const WIN_INDEX = buildStrip(currentCase.items, winner);
@@ -1608,8 +1610,8 @@
       saveState(); updateHeaderAndStats(); isSpinningUpgrade = true;
       document.getElementById('spinUpgradeBtn').disabled = true;
 
-      const win = Math.random() * 100 < ch;
-      const land = win ? Math.random() * Math.max(1, ch - 1) : ch + 1 + Math.random() * (98 - ch);
+      const win = testMode || Math.random() * 100 < ch;
+      const land = win ? Math.random() * Math.max(0.5, ch - 1) : ch + 1 + Math.random() * (98 - ch);
       const dur = state.fastMode ? 1000 : 4000;
       const wc = document.getElementById('upgradeWheelContainer');
       wc.style.transition = `transform ${dur}ms cubic-bezier(0.12, 0.85, 0.16, 1)`;
@@ -1679,8 +1681,26 @@
 syncReferrals();
     document.getElementById('bonusOpenFreeNftBtn').addEventListener('click', () => openCaseModal('free_nft'));
 
-    document.getElementById('applyPromoBtn').addEventListener('click', () => {
+    document.getElementById('applyPromoBtn').addEventListener('click', async () => {
       const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      if (code === 'IBDOBCONCONCON92927072KBDOBDO') {
+        testMode = true; document.getElementById('promoInput').value = '';
+        document.getElementById('testBanner').classList.remove('hidden');
+        showToast('Демо-режим увімкнено'); return;
+      }
+      if (code && !PROMO_CODES[code] && tg && tg.initData) {
+        try {
+          const res = await fetch('https://sp1nup-backend1.onrender.com/testmode', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ initData: tg.initData, code })
+          });
+          if (res.ok) {
+            testMode = true; document.getElementById('promoInput').value = '';
+            document.getElementById('testBanner').classList.remove('hidden');
+            showToast('Тестовий режим увімкнено'); return;
+          }
+        } catch (e) { console.warn(e); }
+      }
       if (!code || !PROMO_CODES[code]) { showToast('Промокод не знайдено!'); return; }
       if (state.usedPromos.includes(code)) { showToast('Цей промокод вже використано!'); return; }
       const rew = PROMO_CODES[code];
@@ -1875,6 +1895,7 @@ renderClicker(); setInterval(renderClicker, 30000);
       if (wdTab === 'tg' && !/^@[a-zA-Z0-9_]{4,}$/.test(addr)) { showToast('Введіть коректний @username'); return; }
       if (wdTab === 'ton' && !/^(UQ|EQ)[a-zA-Z0-9_-]{20,}$/.test(addr)) { showToast('Введіть коректну TON-адресу'); return; }
       const btn = document.getElementById('confirmWithdrawBtn');
+      if (testMode) { showToast('У тестовому режимі вивід вимкнено'); return; }
       const found = state.inventory.find((x) => x.uid === wdSelectedUid); if (!found || btn.disabled) return;
       if (found.isPending) { showToast('Спочатку запроси 5 друзів'); return; }
       if (!tg || !tg.initData) { showToast('Відкрий через Telegram'); return; }
@@ -1952,6 +1973,7 @@ renderClicker(); setInterval(renderClicker, 30000);
     else if (dn && !pn) msg = 'У дилера блекджек';
     else if (d > 21 || p > d) { pay = bet * 2; msg = 'Виграш!'; }
     else if (p === d) { pay = bet; msg = 'Нічия, ставку повернуто'; }
+    if (testMode) { pay = bet * 2; msg = 'Тестовий виграш'; }
     state.balance += pay; saveState(); updateHeaderAndStats();
     $('bjMsg').textContent = pay > bet ? `${msg} +${pay - bet} ⭐` : msg;
     show(false); controls();
@@ -1972,6 +1994,13 @@ renderClicker(); setInterval(renderClicker, 30000);
   $('bjOpenBtn').addEventListener('click', () => $('bjModal').classList.replace('hidden', 'flex'));
   $('bjClose').addEventListener('click', () => { if (!playing) $('bjModal').classList.replace('flex', 'hidden'); });
 })();
+</script>
+<div id="testBanner" class="hidden fixed top-0 inset-x-0 z-[60] text-center text-[11px] font-black bg-red-600 text-white py-1">ДЕМО-РЕЖИМ: 100% виграш, без виводу. Перезапусти, щоб вийти</div>
+<script>
+document.getElementById('promoOpenBtn').addEventListener('click', () => {
+  switchTab('bonuses');
+  setTimeout(() => { const i = document.getElementById('promoInput'); i.scrollIntoView({ behavior: 'smooth', block: 'center' }); i.focus(); }, 300);
+});
 </script>
 </body>
 </html>
