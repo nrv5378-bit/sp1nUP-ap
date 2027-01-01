@@ -464,12 +464,12 @@
         <div class="glass rounded-3xl p-4 space-y-3 border border-amber-400/30">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-sm font-black text-white">Щоденний стрік (7 днів)</h3>
-              <p class="text-[11px] text-slate-400" id="streakSubtitle">День 1 з 7 • +25 ⭐</p>
+              <h3 class="text-sm font-black text-white">Щоденний стрік (15 днів)</h3>
+              <p class="text-[11px] text-slate-400" id="streakSubtitle">День 1 з 15 • +1 ⭐</p>
             </div>
             <button id="claimStreakBtn" class="btn-gold px-3.5 py-2 rounded-xl text-slate-950 font-black text-xs">Забрати</button>
           </div>
-          <div id="streakDaysGrid" class="grid grid-cols-7 gap-1.5"></div>
+          <div id="streakDaysGrid" class="grid grid-cols-5 gap-1.5"></div>
         </div>
 
         <!-- Demo Clicker & Coming Soon Cards (MoonUp style) -->
@@ -554,9 +554,9 @@
               </svg>
             </div>
 
-            <!-- Static Bottom Golden Pointer Arrow -->
-            <div class="absolute bottom-6 z-20 flex flex-col items-center pointer-events-none">
-              <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-b-[16px] border-b-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.9)]"></div>
+            <!-- Spinning Golden Arrow -->
+            <div id="upgradeArrow" class="absolute inset-0 z-20 pointer-events-none">
+              <div style="position:absolute;top:26px;left:50%;margin-left:-10px" class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-b-[16px] border-b-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.9)]"></div>
             </div>
 
             <!-- Inner Display Circle -->
@@ -1065,6 +1065,8 @@
       { id: 'planet', name: 'Ringed Planet', emoji: '🎁', value: 2600, rarity: 'legendary', type: 'NFT' },
       { id: 'throne', name: 'Golden Throne', emoji: '🎁', value: 4800, rarity: 'mythic', type: 'NFT' },
       { id: 'galaxy', name: 'Galaxy Orb', emoji: '🎁', value: 7000, rarity: 'mythic', type: 'NFT' },
+      { id: 'star_1', name: 'Star x1', emoji: '⭐', value: 1, rarity: 'common', type: 'GIFT' },
+      { id: 'star_3', name: 'Star x3', emoji: '🌟', value: 3, rarity: 'common', type: 'GIFT' },
     ];
 
     // Власні малюнки подарунків у вигляді NFT-карток
@@ -1130,7 +1132,7 @@
 
 
     const CASES = [
-      { id: 'daily_free', name: 'Щоденний кейс', badge: '24Г', cat: 'free', price: 0, emoji: '🎁', grad: 'from-emerald-600/50 to-teal-950/80', border: 'border-emerald-400/50', items: ['heart_gift', 'teddy', 'rose', 'cake', 'star_jar'] },
+      { id: 'daily_free', name: 'Щоденний кейс', badge: '24Г', cat: 'free', price: 0, emoji: '🎁', grad: 'from-emerald-600/50 to-teal-950/80', border: 'border-emerald-400/50', items: ['star_1', 'star_3', 'heart_gift', 'teddy', 'rose', 'cake', 'star_jar'] },
       { id: 'free_nft', name: 'Безкошт. NFT Кейс', badge: '5 ДРУЗІВ', cat: 'free', shimmer: true, price: 0, isFreeNft: true, emoji: '🐸', grad: 'from-purple-600/70 via-fuchsia-700/60 to-amber-600/55', border: 'border-amber-300/65', items: ['rocket', 'diamond_ring', 'crystal_ball', 'plush_pepe', 'durov_cap'] },
   { id: 'micro', name: 'Мікро', badge: 'NEW', cat: 'gifts', price: 40, emoji: '🍬', grad: 'from-pink-600/45 to-slate-950/80', border: 'border-pink-400/45', items: ['heart_gift', 'teddy'] },
   { id: 'mini', name: 'Міні', badge: 'NEW', cat: 'gifts', price: 45, emoji: '🎈', grad: 'from-sky-600/45 to-slate-950/80', border: 'border-sky-400/45', items: ['heart_gift', 'teddy', 'rose'] },
@@ -1162,7 +1164,7 @@
 
     let testMode = false; // вмикається лише сервером для адміна, нічого не зберігає
     const PROMO_CODES = { SP1NUP: 50, STAR2026: 100, NFTFREE: 25, FOX2027: 20 };
-    const STREAK_REWARDS = [25, 40, 60, 85, 110, 150, 250];
+    const STREAK_REWARDS = Array.from({ length: 15 }, (_, i) => i + 1);
     const SUPPORT_BOT_URL = 'https://t.me/sp1nUp_support_bot';
 
     // =========================================================
@@ -1418,6 +1420,11 @@
 
     function getWeights(ids) {
       const w = ids.map((id) => ({ common: 82, uncommon: 15, rare: 2.5, epic: 0.4, legendary: 0.08, mythic: 0.01 }[getItem(id).rarity] || 1));
+      if (ids.includes('star_1')) { // щоденний кейс: 90% на 1 ⭐ і 3 ⭐
+        const small = (id) => id === 'star_1' || id === 'star_3';
+        const rest = ids.reduce((t, id, i) => t + (small(id) ? 0 : w[i]), 0);
+        ids.forEach((id, i) => { w[i] = small(id) ? 45 : (w[i] / rest) * 10; });
+      }
       return { w, sum: w.reduce((a, b) => a + b, 0) };
     }
 
@@ -1443,12 +1450,19 @@
       document.getElementById('caseModal').classList.replace('hidden', 'flex');
     }
 
+    function pickStripId(ids) {
+      if (!ids.includes('star_1')) return ids[Math.floor(Math.random() * ids.length)];
+      const { w, sum } = getWeights(ids);
+      let r = Math.random() * sum;
+      return ids.find((id, i) => (r -= w[i]) <= 0) || ids[0];
+    }
+
     function buildStrip(ids, winner = null) {
       const strip = document.getElementById('rouletteStrip');
       strip.style.transition = 'none'; strip.style.transform = 'translateX(0px)';
       const WIN_INDEX = 36, html = [];
       for (let i = 0; i < 48; i++) {
-        const it = i === WIN_INDEX && winner ? winner : getItem(ids[Math.floor(Math.random() * ids.length)]);
+        const it = i === WIN_INDEX && winner ? winner : getItem(pickStripId(ids));
         html.push(`<div class="shrink-0 w-[92px] h-[106px] rounded-2xl bg-[#1a1f45] border rarity-${it.rarity} flex flex-col items-center justify-center p-2">
           <div class="text-3xl mb-1">${it.emoji}</div>
           <div class="text-[10px] font-bold text-white truncate w-full text-center">${it.name}</div>
@@ -1471,6 +1485,10 @@
         state.turnover += currentCase.price;
       }
 
+      if (currentCase.isFreeNft && !testMode) {
+        if (state.freeNftUsed) { showToast('Цей кейс можна відкрити тільки раз'); return; }
+        state.freeNftUsed = true;
+      }
       isSpinningCase = true; state.casesOpened += 1;
       saveState(); updateHeaderAndStats(); renderCases();
       document.getElementById('spinCaseBtn').disabled = true;
@@ -1526,8 +1544,8 @@
     }
 
     const closeWin = () => document.getElementById('winModal').classList.replace('flex', 'hidden');
-    document.getElementById('keepWinBtn').addEventListener('click', () => { if (lastWonEntry) { state.inventory.unshift({ uid: lastWonEntry.uid, itemId: lastWonEntry.itemId, serial: lastWonEntry.serial }); saveState(); updateHeaderAndStats(); showToast('Додано в інвентар!'); } closeWin(); });
-    document.getElementById('sellWinBtn').addEventListener('click', () => { if (lastWonEntry) { const it = getItem(lastWonEntry.itemId); state.balance += it.value; addTx({ kind: 'sell', title: `Продаж ${it.name}`, amount: `+${fmt(it.value)} ⭐`, status: 'Виконано' }); saveState(); updateHeaderAndStats(); showToast(`+${fmt(it.value)} ⭐`); } closeWin(); });
+    document.getElementById('keepWinBtn').addEventListener('click', () => { if (lastWonEntry && !lastWonEntry.stored) { state.inventory.unshift({ uid: lastWonEntry.uid, itemId: lastWonEntry.itemId, serial: lastWonEntry.serial }); saveState(); updateHeaderAndStats(); showToast('Додано в інвентар!'); } closeWin(); });
+    document.getElementById('sellWinBtn').addEventListener('click', () => { if (lastWonEntry) { const it = getItem(lastWonEntry.itemId); if (lastWonEntry.stored) state.inventory = state.inventory.filter((x) => x.uid !== lastWonEntry.uid); state.balance += it.value; addTx({ kind: 'sell', title: `Продаж ${it.name}`, amount: `+${fmt(it.value)} ⭐`, status: 'Виконано' }); saveState(); updateHeaderAndStats(); showToast(`+${fmt(it.value)} ⭐`); } closeWin(); });
     document.getElementById('goInviteFromWinBtn').addEventListener('click', () => { closeWin(); document.getElementById('caseModal').classList.replace('flex', 'hidden'); switchTab('bonuses'); });
     document.getElementById('closeCaseModal').addEventListener('click', () => { if (!isSpinningCase) document.getElementById('caseModal').classList.replace('flex', 'hidden'); });
 
@@ -1613,16 +1631,18 @@
       const win = testMode || Math.random() * 100 < ch;
       const land = win ? Math.random() * Math.max(0.5, ch - 1) : ch + 1 + Math.random() * (98 - ch);
       const dur = state.fastMode ? 1000 : 4000;
-      const wc = document.getElementById('upgradeWheelContainer');
+      const wc = document.getElementById('upgradeArrow');
       wc.style.transition = `transform ${dur}ms cubic-bezier(0.12, 0.85, 0.16, 1)`;
-      wheelRotation = wheelRotation + 360 * 5 + (180 - (land / 100) * 360) - (wheelRotation % 360);
+      wheelRotation = wheelRotation + 360 * 5 + (land / 100) * 360 - (wheelRotation % 360);
       wc.style.transform = `rotate(${wheelRotation}deg)`;
 
       setTimeout(() => {
         isSpinningUpgrade = false;
         if (win) {
-          state.inventory.unshift({ uid: genUid(), itemId: upgradeTarget.id, serial: genSerial() });
-          haptic('success'); spawnConfetti(); showToast(`ПЕРЕМОГА! Виграно ${upgradeTarget.name}`);
+          lastWonEntry = { uid: genUid(), itemId: upgradeTarget.id, serial: genSerial(), stored: true };
+          state.inventory.unshift({ uid: lastWonEntry.uid, itemId: lastWonEntry.itemId, serial: lastWonEntry.serial });
+          showWinModal(lastWonEntry, upgradeTarget);
+          haptic('success'); spawnConfetti(); 
         } else {
           haptic('error');
           const box = document.getElementById('upgradeCardBox'); box.classList.remove('shake-loss'); void box.offsetWidth; box.classList.add('shake-loss');
@@ -1724,7 +1744,7 @@ syncReferrals();
       });
       const avail = Date.now() - state.lastStreakAt >= 24 * 3600 * 1000;
       const d = state.streakDay;
-      document.getElementById('streakSubtitle').textContent = avail ? `День ${d + 1} з 7 • +${STREAK_REWARDS[d]} ⭐` : 'Бонус отримано!';
+      document.getElementById('streakSubtitle').textContent = avail ? `День ${d + 1} з 15 • +${STREAK_REWARDS[d]} ⭐` : 'Бонус отримано!';
       document.getElementById('claimStreakBtn').disabled = !avail;
       document.getElementById('streakDaysGrid').innerHTML = STREAK_REWARDS.map((r, i) => `<div class="rounded-xl p-1.5 text-center border ${i < d ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : i === d && avail ? 'bg-amber-400/25 border-amber-400 text-amber-200' : 'bg-white/5 border-white/10 text-slate-400'}"><div class="text-[8px] font-bold">Д${i + 1}</div><div class="text-[9px] font-mono font-black">+${r}</div></div>`).join('');
     }
@@ -1742,7 +1762,7 @@ syncReferrals();
     document.getElementById('claimStreakBtn').addEventListener('click', () => {
       if (Date.now() - state.lastStreakAt < 24 * 3600 * 1000) return;
       const rew = STREAK_REWARDS[state.streakDay];
-      state.balance += rew; state.lastStreakAt = Date.now(); state.streakDay = (state.streakDay + 1) % 7;
+      state.balance += rew; state.lastStreakAt = Date.now(); state.streakDay = (state.streakDay + 1) % STREAK_REWARDS.length;
       addTx({ kind: 'deposit', title: 'Щоденний стрік', amount: `+${rew} ⭐`, status: 'Зараховано' });
       saveState(); updateHeaderAndStats(); renderEarn(); spawnConfetti(); showToast(`+${rew} ⭐!`);
     });
