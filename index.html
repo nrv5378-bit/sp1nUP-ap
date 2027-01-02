@@ -476,7 +476,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
             </button>
 
             <button onclick="openCaseModal('free_nft')" class="shimmer-card rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-purple-600/90 via-violet-700/90 to-amber-600/75 border border-amber-300/45 h-32 flex flex-col justify-between active:scale-[0.97] transition">
-              <span class="self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> 0 ⭐ • 5 друзів</span>
+              <span class="self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> 0 ⭐ • 5 друзів з депозитом</span>
               <div class="absolute right-1 bottom-1 text-5xl opacity-90 drop-shadow-lg">🐸</div>
               <span class="relative z-10 text-sm font-black text-white leading-tight">Безкошт.<br/>NFT</span>
             </button>
@@ -540,7 +540,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
                   <div class="text-[10px] text-slate-400">Обов'язково для щоденного кейсу</div>
                 </div>
               </div>
-              <span class="text-xs font-black text-amber-300">+15 ⭐</span>
+              <span class="text-xs font-black text-amber-300">+3 ⭐</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <a href="https://t.me/sp1nUPLIVE" target="_blank" rel="noopener" class="py-2 rounded-xl bg-sky-500/20 border border-sky-400/40 text-center text-xs font-bold text-sky-200">Відкрити канал</a>
@@ -557,7 +557,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
                   <div class="text-[10px] text-slate-400">Обов'язково для щоденного кейсу</div>
                 </div>
               </div>
-              <span class="text-xs font-black text-amber-300">+15 ⭐</span>
+              <span class="text-xs font-black text-amber-300">+3 ⭐</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <a href="https://t.me/sp1nupNEWS" target="_blank" rel="noopener" class="py-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-center text-xs font-bold text-purple-200">Відкрити канал</a>
@@ -761,7 +761,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
           <div class="flex items-center justify-between">
             <div>
               <h3 class="text-sm font-black text-white">🎁 Безкоштовний NFT Кейс</h3>
-              <p class="text-[11px] text-slate-300">Запроси 5 друзів щоб забрати свій NFT!</p>
+              <p class="text-[11px] text-slate-300">Запроси 5 друзів, кожен з яких поповнить баланс від 50 ⭐, щоб забрати свій NFT!</p>
             </div>
             <span class="text-xs font-mono font-black text-amber-300" id="freeNftProgressText">0 / 5</span>
           </div>
@@ -843,7 +843,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
 
         <!-- Pending NFTs (Locked until 5 friends) -->
         <div id="pendingNftSection" class="hidden space-y-2">
-          <h3 class="text-sm font-black text-amber-300 px-1">Очікують розблокування (5 друзів)</h3>
+          <h3 class="text-sm font-black text-amber-300 px-1">Очікують розблокування</h3>
           <div id="pendingNftList" class="space-y-2"></div>
         </div>
 
@@ -1003,8 +1003,8 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
         <button id="keepWinBtn" class="btn-purple py-2.5 rounded-2xl text-xs font-bold text-white">В інвентар</button>
       </div>
       <div id="winActionsPending" class="hidden space-y-2">
-        <p class="text-[11px] text-amber-200 bg-amber-400/15 border border-amber-400/35 rounded-xl p-2">Запросіть <b>5 друзів</b> щоб забрати цей NFT в інвентар!</p>
-        <button id="goInviteFromWinBtn" class="btn-gold w-full py-3 rounded-2xl text-xs font-black text-slate-950">Запросити 5 друзів щоб забрати</button>
+        <p class="text-[11px] text-amber-200 bg-amber-400/15 border border-amber-400/35 rounded-xl p-2">Запросіть <b>5 друзів з депозитом від 50 ⭐</b> (кожен), щоб забрати цей NFT в інвентар!</p>
+        <button id="goInviteFromWinBtn" class="btn-gold w-full py-3 rounded-2xl text-xs font-black text-slate-950">Запросити друзів</button>
       </div>
     </div>
   </div>
@@ -1050,7 +1050,8 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
         <button data-wd-tab="ton" class="wd-tab-btn py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10">На TON-гаманець</button>
       </div>
       <input id="wdAddressInput" type="text" placeholder="@username" class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm font-mono text-white outline-none focus:border-cyan-400" />
-      <button id="confirmWithdrawBtn" class="btn-purple w-full py-3.5 rounded-2xl text-white font-black text-sm">Підтвердити вивід</button>
+      <button id="confirmWithdrawBtn" class="btn-purple w-full py-3.5 rounded-2xl text-white font-black text-sm">Підтвердити вивід · 25 ⭐</button>
+      <p class="text-[11px] text-center text-slate-400">Комісія за передачу NFT: 25 ⭐ з балансу</p>
     </div>
   </div>
 
@@ -1357,7 +1358,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
 
     const CASES = [
       { id: 'daily_free', name: 'Щоденний кейс', badge: '24Г', cat: 'free', price: 0, emoji: '🎁', grad: 'from-emerald-600/50 to-teal-950/80', border: 'border-emerald-400/50', items: ['star_1', 'star_3', 'heart_gift', 'teddy', 'rose', 'cake', 'star_jar'] },
-      { id: 'free_nft', name: 'Безкошт. NFT Кейс', badge: '5 ДРУЗІВ', cat: 'free', shimmer: true, price: 0, isFreeNft: true, emoji: '🐸', grad: 'from-purple-600/70 via-fuchsia-700/60 to-amber-600/55', border: 'border-amber-300/65', items: ['rocket', 'candy', 'icecream', 'snow_globe', 'diamond_ring'] },
+      { id: 'free_nft', name: 'Безкошт. NFT Кейс', badge: '5 ДРУЗІВ + ДЕПОЗИТ', cat: 'free', shimmer: true, price: 0, isFreeNft: true, emoji: '🐸', grad: 'from-purple-600/70 via-fuchsia-700/60 to-amber-600/55', border: 'border-amber-300/65', items: ['rocket', 'candy', 'icecream', 'snow_globe', 'diamond_ring'] },
   { id: 'micro', name: 'Мікро', badge: 'NEW', cat: 'gifts', price: 25, emoji: '🍬', grad: 'from-pink-600/45 to-slate-950/80', border: 'border-pink-400/45', items: ['heart_gift', 'teddy'] },
   { id: 'mini', name: 'Міні', badge: 'NEW', cat: 'gifts', price: 45, emoji: '🎈', grad: 'from-sky-600/45 to-slate-950/80', border: 'border-sky-400/45', items: ['heart_gift', 'teddy', 'rose'] },
       { id: 'starter', name: 'Стартовий', badge: 'НОВАЧКАМ', cat: 'gifts', price: 50, emoji: '📦', grad: 'from-sky-600/45 to-blue-950/80', border: 'border-sky-400/45', items: ['heart_gift', 'teddy', 'rose', 'cake', 'star_jar'] },
@@ -1428,7 +1429,8 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
         if (!raw) return structuredClone(DEFAULT_STATE);
         const saved = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
         saved.inventory = saved.inventory.filter((x) => x.uid !== 'init_1' && x.uid !== 'init_2');
-        return saved;
+        saved.inventory.forEach((x) => { delete x.isPending; });
+    return saved;
       } catch (e) { return structuredClone(DEFAULT_STATE); }
     }
     const saveState = () => { if (testMode) return; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
@@ -1632,7 +1634,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
       const list = CASES.filter((c) => caseFilter === 'all' || c.cat === caseFilter);
       document.getElementById('casesCountLabel').textContent = `${list.length} шт.`;
       document.getElementById('casesGrid').innerHTML = list.map((c) => {
-        const priceLabel = c.id === 'daily_free' ? getDailyCdText() : (c.isFreeNft ? '0 ⭐ • 5 друзів' : `${fmt(c.price)} ⭐`);
+        const priceLabel = c.id === 'daily_free' ? getDailyCdText() : (c.isFreeNft ? '0 ⭐ • 5 друзів з депозитом' : `${fmt(c.price)} ⭐`);
         return `<button data-case-id="${c.id}" class="case-card ${c.shimmer ? 'shimmer-card' : ''} text-left rounded-3xl p-3.5 bg-gradient-to-br ${c.grad} border ${c.border} hover:scale-[1.02] active:scale-[0.97] transition shadow-lg">
           <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-black/45 text-white border border-white/15">${c.badge}</span>
           <div class="text-5xl text-center my-2.5 drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">${c.emoji}</div>
@@ -1699,7 +1701,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
       currentCase = CASES.find((c) => c.id === id);
       if (!currentCase) return;
       document.getElementById('caseModalTitle').textContent = currentCase.name;
-      document.getElementById('caseModalPrice').textContent = currentCase.isFreeNft ? '0 ⭐ (NFT за 5 друзів)' : (currentCase.price === 0 ? getDailyCdText() : `${fmt(currentCase.price)} ⭐`);
+      document.getElementById('caseModalPrice').textContent = currentCase.isFreeNft ? '0 ⭐ (NFT за 5 друзів з депозитом від 50 ⭐)' : (currentCase.price === 0 ? getDailyCdText() : `${fmt(currentCase.price)} ⭐`);
       document.getElementById('spinCaseBtn').textContent = currentCase.price === 0 ? 'Крутити безкоштовно' : `Крутити за ${fmt(currentCase.price)} ⭐`;
       document.getElementById('spinCaseBtn').disabled = false;
 
@@ -1765,7 +1767,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
       let r = Math.random() * sum, winId = currentCase.items[0];
       for (let i = 0; i < currentCase.items.length; i++) { r -= w[i]; if (r <= 0) { winId = currentCase.items[i]; break; } }
       const winner = testMode ? currentCase.items.map(getItem).sort((x, y) => y.value - x.value)[0] : getItem(winId);
-      lastWonEntry = { uid: genUid(), itemId: winner.id, serial: genSerial(), isPending: Boolean(currentCase.isFreeNft && state.referralsCount < 5) };
+      lastWonEntry = { uid: genUid(), itemId: winner.id, serial: genSerial(), isPending: Boolean(currentCase.isFreeNft && (state.qualifiedCount || 0) < 5) };
 
       const WIN_INDEX = buildStrip(currentCase.items, winner);
       const strip = document.getElementById('rouletteStrip');
@@ -1797,11 +1799,11 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
       document.getElementById('winItemCard').className = `mx-auto w-40 h-40 rounded-3xl border-2 flex flex-col items-center justify-center bg-[#181c40] p-3 relative rarity-${item.rarity}`;
 
       if (entry.isPending) {
-        state.pendingNft.unshift({ uid: entry.uid, itemId: entry.itemId, serial: entry.serial });
+        state.pendingNft.unshift({ uid: entry.uid, itemId: entry.itemId, serial: entry.serial, needsDeposit: true });
         saveState();
         document.getElementById('winActionsNormal').classList.add('hidden');
         document.getElementById('winActionsPending').classList.remove('hidden');
-        document.getElementById('winTitleLabel').textContent = 'NFT заблоковано (потрібно 5 друзів)';
+        document.getElementById('winTitleLabel').textContent = 'NFT заблоковано (потрібно 5 друзів з депозитом від 50 ⭐)';
       } else {
         document.getElementById('winActionsNormal').classList.remove('hidden');
         document.getElementById('winActionsPending').classList.add('hidden');
@@ -1927,12 +1929,14 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
       document.getElementById('bonusRefCount').textContent = state.referralsCount;
       document.getElementById('bonusRefActive').textContent = Math.max(0, state.referralsCount);
       document.getElementById('bonusRefEarned').textContent = state.referralEarned;
-      const prog = Math.min(5, state.referralsCount);
+      // Старі заблоковані NFT лишаються за попередньою умовою (5 друзів)
+  const oldRule = state.pendingNft.length > 0 && state.pendingNft.every((p) => !p.needsDeposit);
+  const prog = Math.min(5, (oldRule ? state.referralsCount : state.qualifiedCount) || 0);
       document.getElementById('freeNftProgressText').textContent = `${prog} / 5`;
       document.getElementById('freeNftProgressBar').style.width = `${(prog / 5) * 100}%`;
       document.getElementById('bonusPendingNftInfo').textContent = state.pendingNft.length
         ? `Очікує розблокування: ${state.pendingNft.length} NFT (${getItem(state.pendingNft[0].itemId).name})`
-        : 'Крути Безкоштовний NFT Кейс та запроси 5 друзів щоб забрати!';
+        : 'Крути Безкоштовний NFT Кейс та запроси 5 друзів з депозитом від 50 ⭐ (кожен), щоб забрати!';
     }
 
     document.getElementById('copyRefBtn').addEventListener('click', () => {
@@ -1954,11 +1958,14 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
       body: JSON.stringify({ initData: tg.initData })
     });
     if (!res.ok) return;
-    const { count } = await res.json();
+    const { count, qualified } = await res.json(); // qualified: друзі з депозитами від 50 ⭐
     const added = Math.max(0, count - (state.refRewarded || 0));
     state.refRewarded = Math.max(count, state.refRewarded || 0);
     state.referralsCount = count; state.referralEarned = state.refRewarded; state.balance += added;
-    if (count >= 5) state.inventory.unshift(...state.pendingNft.splice(0));
+    state.qualifiedCount = Number(qualified) || 0;
+    const isUnlocked = (p) => (p.needsDeposit ? state.qualifiedCount >= 5 : count >= 5);
+    state.inventory.unshift(...state.pendingNft.filter(isUnlocked).map((p) => ({ uid: p.uid, itemId: p.itemId, serial: p.serial })));
+    state.pendingNft = state.pendingNft.filter((p) => !isUnlocked(p));
     saveState(); updateHeaderAndStats(); renderBonuses(); renderPendingNfts();
     document.getElementById('bonusRefCount').textContent = count;
     document.getElementById('bonusRefActive').textContent = count;
@@ -2029,10 +2036,10 @@ syncReferrals();
       const key = b.dataset.ch;
       if (state.subscribedChannels[key]) return;
       state.subscribedChannels[key] = true;
-      state.balance += 15;
-      addTx({ kind: 'deposit', title: `Підписка @${key === 'live' ? 'sp1nUPLIVE' : 'sp1nupNEWS'}`, amount: '+15 ⭐', status: 'Зараховано' });
+      state.balance += 3;
+      addTx({ kind: 'deposit', title: `Підписка @${key === 'live' ? 'sp1nUPLIVE' : 'sp1nupNEWS'}`, amount: '+3 ⭐', status: 'Зараховано' });
       saveState(); updateHeaderAndStats(); renderEarn(); renderCases();
-      haptic('success'); showToast('Підписку підтверджено! +15 ⭐');
+      haptic('success'); showToast('Підписку підтверджено! +3 ⭐');
     }));
 
     document.getElementById('claimStreakBtn').addEventListener('click', () => {
@@ -2124,7 +2131,7 @@ renderClicker(); setInterval(renderClicker, 30000);
       document.getElementById('pendingNftList').innerHTML = state.pendingNft.map((p) => {
         const it = getItem(p.itemId);
         return `<div class="glass rounded-2xl p-3 flex items-center justify-between border border-amber-400/40">
-          <div class="flex items-center gap-2.5"><span class="text-2xl">${it.emoji}</span><div><div class="text-xs font-black text-white">${it.name} #${p.serial}</div><div class="text-[10px] text-amber-300">Потрібно друзів: ${state.referralsCount} / 5</div></div></div>
+          <div class="flex items-center gap-2.5"><span class="text-2xl">${it.emoji}</span><div><div class="text-xs font-black text-white">${it.name} #${p.serial}</div><div class="text-[10px] text-amber-300">${p.needsDeposit ? `Друзів з депозитом від 50 ⭐: ${Math.min(5, state.qualifiedCount || 0)} / 5` : `Потрібно друзів: ${state.referralsCount} / 5`}</div></div></div>
           <button onclick="switchTab('bonuses')" class="px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-200 text-[10px] font-bold">Запросити</button>
         </div>`;
       }).join('');
@@ -2172,6 +2179,7 @@ renderClicker(); setInterval(renderClicker, 30000);
       saveState(); updateHeaderAndStats(); renderInventory(); renderHistory(); showToast(`+${fmt(tot)} ⭐`);
     });
 
+    const WITHDRAW_FEE = 25;
     function openWithdrawModal(uid) {
       const entry = state.inventory.find((x) => x.uid === uid); if (!entry) return;
       wdSelectedUid = entry.uid; const it = getItem(entry.itemId);
@@ -2194,20 +2202,23 @@ renderClicker(); setInterval(renderClicker, 30000);
       if (testMode) { showToast('У тестовому режимі вивід вимкнено'); return; }
       const found = state.inventory.find((x) => x.uid === wdSelectedUid); if (!found || btn.disabled) return;
       if (getItem(found.itemId).type !== 'NFT') { showToast('Виводити можна лише NFT'); return; }
-      if (found.isPending) { showToast('Спочатку запроси 5 друзів'); return; }
+      if (found.isPending) { showToast('NFT ще заблокований'); return; }
       if (!tg || !tg.initData) { showToast('Відкрий через Telegram'); return; }
+      if (state.balance < WITHDRAW_FEE) { showToast(`Для виводу потрібно ${WITHDRAW_FEE} ⭐ на балансі`); return; }
       btn.disabled = true; showToast('Надсилаю заявку…');
+      state.balance -= WITHDRAW_FEE; saveState(); updateHeaderAndStats(); // резерв комісії
       try {
         const res = await fetch('https://sp1nup-backend1.onrender.com/withdraw', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ initData: tg.initData, uid: found.uid, address: addr, item: `${getItem(found.itemId).name} #${found.serial} (${getItem(found.itemId).value} ⭐)` })
+          body: JSON.stringify({ initData: tg.initData, uid: found.uid, address: addr, fee: WITHDRAW_FEE, item: `${getItem(found.itemId).name} #${found.serial} (${getItem(found.itemId).value} ⭐)` })
         });
         if (!res.ok) throw new Error(res.status);
-      } catch (e) { showToast('Не вдалося надіслати заявку, спробуй ще раз'); return; }
+      } catch (e) { state.balance += WITHDRAW_FEE; saveState(); updateHeaderAndStats(); showToast('Не вдалося надіслати заявку, спробуй ще раз'); return; }
       finally { btn.disabled = false; }
       const idx = state.inventory.findIndex((x) => x.uid === found.uid); if (idx === -1) return;
       const entry = state.inventory.splice(idx, 1)[0]; const it = getItem(entry.itemId); const txId = genTxId();
-      state.transactions.unshift({ id: txId, kind: 'withdraw', title: `Вивід ${it.name} #${entry.serial}`, amount: addr.length > 14 ? addr.slice(0, 7) + '…' + addr.slice(-4) : addr, status: 'В обробці', time: nowTime() });
+      state.transactions.unshift({ id: txId, kind: 'withdraw', title: `Вивід ${it.name} #${entry.serial}`, amount: addr.length > 14 ? addr.slice(0, 7) + '…' + addr.slice(-4) : addr, status: 'В обробці', time: nowTime(), entry, fee: WITHDRAW_FEE });
+      state.transactions.unshift({ id: genTxId(), kind: 'withdraw', title: 'Комісія за передачу NFT', amount: `-${WITHDRAW_FEE} ⭐`, status: 'Списано', time: nowTime() });
       saveState(); updateHeaderAndStats(); renderInventory(); renderHistory(); showToast(`Заявку ${txId} створено!`);
       document.getElementById('withdrawModal').classList.replace('flex', 'hidden');
     });
@@ -2218,8 +2229,30 @@ renderClicker(); setInterval(renderClicker, 30000);
         ? `<div class="glass rounded-2xl p-4 text-center text-xs text-slate-400">Історія порожня</div>`
         : state.transactions.map((tx) => `<div class="glass rounded-2xl p-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-sm shrink-0">${tx.kind === 'withdraw' ? '📤' : tx.kind === 'sell' ? '💰' : '⭐'}</div><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${tx.title}</div><div class="text-[10px] font-mono text-slate-400">${tx.id} • ${tx.time}</div></div></div>
-            <div class="text-right shrink-0"><div class="text-xs font-bold text-amber-300">${tx.amount}</div><span class="text-[9px] font-bold text-emerald-300">${tx.status}</span></div>
+            <div class="text-right shrink-0"><div class="text-xs font-bold text-amber-300">${tx.amount}</div><span class="text-[9px] font-bold text-emerald-300">${tx.status}</span>${tx.kind === 'withdraw' && tx.entry && tx.status === 'В обробці' ? `<button data-cancel="${tx.id}" class="wd-cancel block ml-auto mt-1 px-2 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-rose-200">Скасувати</button>` : ''}</div>
           </div>`).join('');
+      document.querySelectorAll('.wd-cancel').forEach((b) => b.addEventListener('click', () => cancelWithdraw(b.dataset.cancel, b)));
+    }
+
+    // Предмет повертається тільки після підтвердження сервера, щоб не отримати його двічі
+    async function cancelWithdraw(txId, btn) {
+      const tx = state.transactions.find((t) => t.id === txId);
+      if (!tx || !tx.entry || tx.status !== 'В обробці' || btn.disabled) return;
+      if (!tg || !tg.initData) { showToast('Відкрий через Telegram'); return; }
+      btn.disabled = true;
+      try {
+        const res = await fetch('https://sp1nup-backend1.onrender.com/withdraw/cancel', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ initData: tg.initData, uid: tx.entry.uid })
+        });
+        if (!res.ok) throw new Error(res.status);
+      } catch (e) { btn.disabled = false; showToast('Не вдалося скасувати заявку'); return; }
+      if (tx.status !== 'В обробці') return;
+      tx.status = 'Скасовано';
+      state.inventory.unshift(tx.entry);
+      state.balance += tx.fee || 0;
+      if (tx.fee) state.transactions.unshift({ id: genTxId(), kind: 'deposit', title: 'Повернення комісії', amount: `+${tx.fee} ⭐`, status: 'Зараховано', time: nowTime() });
+      saveState(); updateHeaderAndStats(); renderInventory(); renderHistory(); showToast('Заявку скасовано, предмет в інвентарі');
     }
 
     // INIT
