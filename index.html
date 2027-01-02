@@ -1050,8 +1050,13 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
         <button data-wd-tab="ton" class="wd-tab-btn py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10">На TON-гаманець</button>
       </div>
       <input id="wdAddressInput" type="text" placeholder="@username" class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm font-mono text-white outline-none focus:border-cyan-400" />
+      <div class="text-[11px] text-slate-400 text-center">Чим оплатити комісію 25 ⭐</div>
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold text-white">
+        <label class="py-2 rounded-xl bg-white/5 border border-white/10 text-center"><input type="radio" name="wdFee" value="balance" checked> Баланс апки</label>
+        <label class="py-2 rounded-xl bg-white/5 border border-white/10 text-center"><input type="radio" name="wdFee" value="stars"> Telegram Stars</label>
+      </div>
       <button id="confirmWithdrawBtn" class="btn-purple w-full py-3.5 rounded-2xl text-white font-black text-sm">Підтвердити вивід · 25 ⭐</button>
-      <p class="text-[11px] text-center text-slate-400">Комісія за передачу NFT: 25 ⭐ з балансу</p>
+      <p class="text-[11px] text-center text-slate-400">Якщо заявку скасовано, комісія повертається</p>
     </div>
   </div>
 
@@ -1494,7 +1499,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
       if (activeBtn && !activeBtn.classList.contains('center-upgrade-btn')) {
         activeBtn.className = 'nav-btn active flex flex-col items-center gap-1 text-purple-300';
       }
-      if (target === 'profile') { renderInventory(); renderHistory(); renderPendingNfts(); }
+      if (target === 'profile') { renderInventory(); renderHistory(); renderPendingNfts(); syncWithdrawals(); }
       if (target === 'bonuses') renderBonuses();
       if (target === 'earn') renderEarn();
       if (target === 'upgrade') updateUpgradeUI();
@@ -2186,6 +2191,16 @@ renderClicker(); setInterval(renderClicker, 30000);
       document.getElementById('withdrawItemPreview').innerHTML = `<div class="text-3xl">${it.emoji}</div><div><div class="text-xs font-black text-white">${it.name}</div><div class="text-[10px] font-mono text-slate-400">#${entry.serial} • ${fmt(it.value)} ⭐</div></div>`;
       setWdTab('tg'); document.getElementById('withdrawModal').classList.replace('hidden', 'flex');
     }
+    async function payFeeWithStars(uid) {
+      const res = await fetch('https://sp1nup-backend1.onrender.com/withdraw/invoice', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData, uid })
+      });
+      if (!res.ok) return false;
+      const d = await res.json();
+      if (d.paid) return true; // уже оплачено раніше
+      return new Promise((done) => tg.openInvoice(d.link, (status) => done(status === 'paid')));
+    }
     function setWdTab(tab) {
       wdTab = tab;
       document.querySelectorAll('.wd-tab-btn').forEach((b) => b.className = b.dataset.wdTab === tab ? 'wd-tab-btn py-2 rounded-xl text-xs font-bold bg-purple-500/35 text-white border border-purple-400/50' : 'wd-tab-btn py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 border border-white/10');
@@ -2204,21 +2219,32 @@ renderClicker(); setInterval(renderClicker, 30000);
       if (getItem(found.itemId).type !== 'NFT') { showToast('Виводити можна лише NFT'); return; }
       if (found.isPending) { showToast('NFT ще заблокований'); return; }
       if (!tg || !tg.initData) { showToast('Відкрий через Telegram'); return; }
-      if (state.balance < WITHDRAW_FEE) { showToast(`Для виводу потрібно ${WITHDRAW_FEE} ⭐ на балансі`); return; }
+      const method = document.querySelector('input[name="wdFee"]:checked').value;
+      const byStars = method === 'stars';
+      if (!byStars && state.balance < WITHDRAW_FEE) { showToast(`Для виводу потрібно ${WITHDRAW_FEE} ⭐ на балансі`); return; }
       btn.disabled = true; showToast('Надсилаю заявку…');
-      state.balance -= WITHDRAW_FEE; saveState(); updateHeaderAndStats(); // резерв комісії
+      if (byStars) {
+        let paid = false;
+        try { paid = await payFeeWithStars(found.uid); } catch (e) { console.warn(e); }
+        if (!paid) { btn.disabled = false; showToast('Оплату не завершено'); return; }
+      } else { state.balance -= WITHDRAW_FEE; saveState(); updateHeaderAndStats(); } // резерв комісії
       try {
-        const res = await fetch('https://sp1nup-backend1.onrender.com/withdraw', {
+        let res;
+        for (let i = 0; i < 8; i++) {
+        res = await fetch('https://sp1nup-backend1.onrender.com/withdraw', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ initData: tg.initData, uid: found.uid, address: addr, fee: WITHDRAW_FEE, item: `${getItem(found.itemId).name} #${found.serial} (${getItem(found.itemId).value} ⭐)` })
+          body: JSON.stringify({ initData: tg.initData, uid: found.uid, address: addr, method, item: `${getItem(found.itemId).name} #${found.serial} (${getItem(found.itemId).value} ⭐)` })
         });
+        if (res.status !== 402) break; // 402: сервер ще не отримав оплату від Telegram
+        await new Promise((r) => setTimeout(r, 1500));
+        }
         if (!res.ok) throw new Error(res.status);
-      } catch (e) { state.balance += WITHDRAW_FEE; saveState(); updateHeaderAndStats(); showToast('Не вдалося надіслати заявку, спробуй ще раз'); return; }
+      } catch (e) { if (!byStars) state.balance += WITHDRAW_FEE; saveState(); updateHeaderAndStats(); showToast('Не вдалося надіслати заявку, спробуй ще раз'); return; }
       finally { btn.disabled = false; }
       const idx = state.inventory.findIndex((x) => x.uid === found.uid); if (idx === -1) return;
       const entry = state.inventory.splice(idx, 1)[0]; const it = getItem(entry.itemId); const txId = genTxId();
-      state.transactions.unshift({ id: txId, kind: 'withdraw', title: `Вивід ${it.name} #${entry.serial}`, amount: addr.length > 14 ? addr.slice(0, 7) + '…' + addr.slice(-4) : addr, status: 'В обробці', time: nowTime(), entry, fee: WITHDRAW_FEE });
-      state.transactions.unshift({ id: genTxId(), kind: 'withdraw', title: 'Комісія за передачу NFT', amount: `-${WITHDRAW_FEE} ⭐`, status: 'Списано', time: nowTime() });
+      state.transactions.unshift({ id: txId, kind: 'withdraw', title: `Вивід ${it.name} #${entry.serial}`, amount: addr.length > 14 ? addr.slice(0, 7) + '…' + addr.slice(-4) : addr, status: 'В обробці', time: nowTime(), entry, fee: byStars ? 0 : WITHDRAW_FEE });
+      state.transactions.unshift({ id: genTxId(), kind: 'withdraw', title: 'Комісія за передачу NFT', amount: `-${WITHDRAW_FEE} ⭐${byStars ? ' Telegram' : ''}`, status: 'Списано', time: nowTime() });
       saveState(); updateHeaderAndStats(); renderInventory(); renderHistory(); showToast(`Заявку ${txId} створено!`);
       document.getElementById('withdrawModal').classList.replace('flex', 'hidden');
     });
@@ -2246,18 +2272,41 @@ renderClicker(); setInterval(renderClicker, 30000);
           body: JSON.stringify({ initData: tg.initData, uid: tx.entry.uid })
         });
         if (!res.ok) throw new Error(res.status);
-      } catch (e) { btn.disabled = false; showToast('Не вдалося скасувати заявку'); return; }
+      } catch (e) { btn.disabled = false; showToast('Не вдалося скасувати заявку'); syncWithdrawals(); return; }
+      restoreWithdraw(tx);
+      showToast('Заявку скасовано, предмет в інвентарі');
+    }
+
+    function restoreWithdraw(tx) {
       if (tx.status !== 'В обробці') return;
       tx.status = 'Скасовано';
       state.inventory.unshift(tx.entry);
       state.balance += tx.fee || 0;
       if (tx.fee) state.transactions.unshift({ id: genTxId(), kind: 'deposit', title: 'Повернення комісії', amount: `+${tx.fee} ⭐`, status: 'Зараховано', time: nowTime() });
-      saveState(); updateHeaderAndStats(); renderInventory(); renderHistory(); showToast('Заявку скасовано, предмет в інвентарі');
+      saveState(); updateHeaderAndStats(); renderInventory(); renderHistory();
+    }
+
+    // Отримує з сервера рішення адміна по заявках
+    async function syncWithdrawals() {
+      if (!tg || !tg.initData) return;
+      try {
+        const res = await fetch('https://sp1nup-backend1.onrender.com/withdraw/status', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ initData: tg.initData })
+        });
+        if (!res.ok) return;
+        const { items } = await res.json();
+        state.transactions.filter((t) => t.kind === 'withdraw' && t.entry && t.status === 'В обробці').forEach((tx) => {
+          if (items[tx.entry.uid] === 'cancelled') restoreWithdraw(tx);
+          else if (items[tx.entry.uid] === 'sent') { tx.status = 'Підтверджено'; saveState(); renderHistory(); }
+        });
+      } catch (e) { console.warn(e); }
     }
 
     // INIT
 
     initUser(); updateHeaderAndStats(); renderTicker(); renderCases(); renderBonuses(); renderEarn(); renderInventory(); renderHistory(); renderPendingNfts(); updateUpgradeUI();
+    syncWithdrawals();
   </script>
 
 <button id="bjOpenBtn" class="fixed right-3 bottom-24 z-40 btn-gold px-4 py-2.5 rounded-full text-xs font-black text-slate-950">🃏 Блекджек</button>
