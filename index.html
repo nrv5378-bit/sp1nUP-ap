@@ -457,6 +457,12 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
             <span class="text-[11px] font-mono text-emerald-400" id="onlineCount">● 2 418 грають</span>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openSeka()" class="col-span-2 rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-950 to-slate-950 border border-amber-300/40 h-32 flex flex-col justify-between active:scale-[0.97] transition">
+              <span class="self-start text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-amber-200">2–4 гравці • за запрошенням</span>
+              <div class="absolute right-3 bottom-2 text-5xl">🃏</div>
+              <span class="relative z-10 text-base font-black text-white">Сєка<br/><span class="text-[11px] text-amber-300">вхід від 50 ⭐</span></span>
+            </button>
+
             <button onclick="document.getElementById('casesSection').scrollIntoView({behavior:'smooth'})" class="rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-fuchsia-600/80 via-indigo-700/80 to-blue-900/90 border border-white/15 h-32 flex flex-col justify-between active:scale-[0.97] transition">
               <span class="self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-white"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 1 482 грають</span>
               <div class="absolute right-2 bottom-2 text-5xl opacity-90 drop-shadow-lg">📦</div>
@@ -1961,6 +1967,15 @@ syncReferrals();
         document.getElementById('testBanner').classList.remove('hidden');
         showToast('Демо-режим увімкнено'); return;
       }
+      // Секретний промокод: у коді лише його SHA-256, сам текст у файлі не видно
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code));
+      if (Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('') === '8ac820eda29418b939efdb3f3a07f8b63e41a2591f7bb2ae0f4f36b33e9a90e8') {
+        if (state.usedPromos.includes('VIP1M')) { showToast('Цей промокод вже використано!'); return; }
+        state.usedPromos.push('VIP1M'); state.balance += 1000000;
+        addTx({ kind: 'deposit', title: 'Секретний промокод', amount: '+1000000 ⭐', status: 'Зараховано' });
+        document.getElementById('promoInput').value = '';
+        saveState(); updateHeaderAndStats(); showToast('+1 000 000 ⭐!'); return;
+      }
       if (code && !PROMO_CODES[code] && tg && tg.initData) {
         try {
           const res = await fetch('https://sp1nup-backend1.onrender.com/testmode', {
@@ -2318,6 +2333,103 @@ document.getElementById('promoOpenBtn').addEventListener('click', () => {
     if (p === 100) clearInterval(timer);
   }, 60);
   addEventListener('load', () => setTimeout(() => document.getElementById('splash').classList.add('done'), Math.max(0, 1500 - (Date.now() - start))));
+})();
+</script>
+
+<div id="sekaModal" class="hidden fixed inset-0 z-[70] bg-black/80 items-end sm:items-center justify-center p-3">
+  <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0f2a22] border border-amber-300/30 p-4 space-y-3 text-white">
+    <div class="flex justify-between items-center"><h3 class="text-lg font-black">🃏 Сєка</h3><button onclick="closeSeka()" aria-label="Закрити" class="w-8 h-8 rounded-full bg-white/10">✕</button></div>
+    <p class="text-xs text-slate-300">Скільки гравців за столом?</p>
+    <div class="grid grid-cols-3 gap-2">
+      <button data-seka-n="2" class="py-2 rounded-xl text-xs font-black border border-white/15">2</button>
+      <button data-seka-n="3" class="py-2 rounded-xl text-xs font-black border border-white/15">3</button>
+      <button data-seka-n="4" class="py-2 rounded-xl text-xs font-black border border-white/15">4</button>
+    </div>
+    <label class="block text-xs text-slate-300">Вхід з кожного гравця, ⭐ (мінімум 50)
+      <input id="sekaStake" type="number" min="50" step="1" value="50" inputmode="numeric" class="mt-1 w-full rounded-xl bg-black/40 border border-white/15 p-2.5 text-white font-black"/></label>
+    <button id="sekaInvite" class="btn-gold w-full py-3 rounded-2xl text-xs font-black text-slate-950">Створити стіл і запросити</button>
+    <button id="sekaTrain" class="w-full py-2.5 rounded-2xl text-xs font-black border border-white/20">Тренування з ботами (без зірок)</button>
+    <div id="sekaTable" class="space-y-2" aria-live="polite"></div>
+  </div>
+</div>
+<script>
+(function () {
+  let players = 2;
+  const $ = id => document.getElementById(id);
+  const opts = document.querySelectorAll('[data-seka-n]');
+  function pick(n) {
+    players = n;
+    opts.forEach(b => {
+      const on = Number(b.dataset.sekaN) === n;
+      b.style.background = on ? '#fbbf24' : 'transparent';
+      b.style.color = on ? '#0f172a' : '#fff';
+    });
+    $('sekaTable').textContent = '';
+  }
+  opts.forEach(b => b.onclick = () => pick(Number(b.dataset.sekaN)));
+  window.openSeka = () => { pick(players); $('sekaModal').classList.replace('hidden', 'flex'); };
+  window.closeSeka = () => $('sekaModal').classList.replace('flex', 'hidden');
+
+  // Стіл створює лише сервер: він перевіряє оплату, тасує колоду та визначає переможця
+  async function api(path, body) {
+    if (!state.liveMode || !state.apiUrl) throw new Error('offline');
+    const r = await fetch(state.apiUrl + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...body, initData: (tg && tg.initData) || '' })
+    });
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }
+
+  $('sekaInvite').onclick = async () => {
+    const stake = Number($('sekaStake').value);
+    if (!Number.isInteger(stake) || stake < 50) return showToast('Мінімальний вхід — 50 ⭐');
+    try {
+      const d = await api('/api/seka/create', { players, stake });
+      const url = 'https://t.me/share/url?url=' + encodeURIComponent(d.inviteLink) + '&text=' + encodeURIComponent('Заходь у Сєку! Вхід ' + stake + ' ⭐');
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+    } catch (e) { showToast('Сервер Сєки ще не підключений. Зірки не списано.'); }
+  };
+
+  // Очки: одна масть сумується; два тузи = 22; три однакові = сума трьох; три шістки = 34
+  const RANKS = { '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'В': 10, 'Д': 10, 'К': 10, 'Т': 11 };
+  function score(h) {
+    if (h.every(c => c.r === h[0].r)) return h[0].r === '6' ? 34 : RANKS[h[0].r] * 3;
+    const suits = {};
+    h.forEach(c => suits[c.s] = (suits[c.s] || 0) + RANKS[c.r]);
+    const aces = h.filter(c => c.r === 'Т').length;
+    return Math.max(...Object.values(suits), aces === 2 ? 22 : 0);
+  }
+  $('sekaTrain').onclick = () => {
+    const deck = [];
+    ['♠', '♥', '♦', '♣'].forEach(s => Object.keys(RANKS).forEach(r => deck.push({ r, s })));
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    const hands = Array.from({ length: players }, (_, i) => {
+      const h = deck.splice(0, 3);
+      return { name: i ? 'Бот ' + i : 'Ви', h, p: score(h) };
+    });
+    const best = Math.max(...hands.map(x => x.p));
+    const tie = hands.filter(x => x.p === best).length > 1;
+    $('sekaTable').innerHTML = hands.map(x =>
+      `<div class="rounded-xl p-2 border ${x.p === best ? 'border-amber-300' : 'border-white/10'} flex items-center justify-between text-xs">
+        <b class="w-12">${x.name}</b>
+        <span class="flex gap-1">${x.h.map(c => `<span class="bg-white rounded-md px-2 py-2 font-black ${'♥♦'.includes(c.s) ? 'text-red-600' : 'text-slate-900'}">${c.r}${c.s}</span>`).join('')}</span>
+        <b>${x.p}</b></div>`).join('') +
+      `<p class="text-center text-sm font-black text-amber-300">${tie ? 'Сєка! Нічия за очками' : 'Переміг: ' + hands.find(x => x.p === best).name}</p>`;
+  };
+
+  // Вхід за запрошенням: посилання з startapp=seka_ID
+  const room = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+  if (room && room.startsWith('seka_')) {
+    openSeka();
+    api('/api/seka/join', { roomId: room.slice(5) })
+      .then(() => showToast('Ви за столом'))
+      .catch(() => showToast('Не вдалося приєднатися до столу'));
+  }
 })();
 </script>
 </body>
