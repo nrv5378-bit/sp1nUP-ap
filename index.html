@@ -2460,12 +2460,29 @@ document.getElementById('promoOpenBtn').addEventListener('click', () => {
       try { render(await api('state', { roomId })); } catch (e) { console.warn(e); }
     }, 2000);
   }
+  function chargeSekaEntry(stake, title) {
+    if (typeof state === 'undefined') return false;
+    if (state.balance < stake) { showToast('Недостатньо ⭐ на балансі'); return false; }
+    state.balance -= stake;
+    state.turnover += stake;
+    if (typeof addTx === 'function') addTx({ kind: 'withdraw', title: title || 'Сєка: вхід', amount: `-${stake} ⭐`, status: 'Списано' });
+    if (typeof saveState === 'function') saveState();
+    if (typeof updateHeaderAndStats === 'function') updateHeaderAndStats();
+    return true;
+  }
+  function refundSekaEntry(stake, title) {
+    if (typeof state === 'undefined') return;
+    state.balance += stake;
+    if (typeof addTx === 'function') addTx({ kind: 'deposit', title: title || 'Сєка: повернення', amount: `+${stake} ⭐`, status: 'Зараховано' });
+    if (typeof saveState === 'function') saveState();
+    if (typeof updateHeaderAndStats === 'function') updateHeaderAndStats();
+  }
   $('sekaInvite').onclick = async () => {
     const stake = Number($('sekaStake').value);
     if (!Number.isInteger(stake) || stake < 10) return showToast('Мінімальний вхід: 10 ⭐');
-    if (typeof state !== 'undefined' && state.balance < stake) return showToast('Недостатньо ⭐ на балансі');
-    try { watch(await api('create', { players, stake })); }
-    catch (e) { showToast(e.message); }
+    if (!chargeSekaEntry(stake, 'Сєка: створення столу')) return;
+    try { watch(await api('create', { players, stake })); showToast(`−${stake} ⭐ за вхід`); }
+    catch (e) { refundSekaEntry(stake, 'Сєка: повернення (помилка)'); showToast(e.message); }
   };
 
   // Очки: одна масть сумується; два тузи = 22; три однакові = сума трьох; три шістки = 34
@@ -2502,7 +2519,20 @@ document.getElementById('promoOpenBtn').addEventListener('click', () => {
   const room = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
   if (room && room.startsWith('seka_')) {
     openSeka();
-    api('join', { roomId: room.slice(5) }).then(watch).catch(e => showToast(e.message));
+    (async () => {
+      try {
+        const d = await api('join', { roomId: room.slice(5) });
+        const entry = Number(d.stake || d.bet || d.buyIn || 0);
+        if (entry >= 10) {
+          if (!chargeSekaEntry(entry, 'Сєка: вхід за запрошенням')) {
+            showToast('Недостатньо ⭐ для входу');
+            return;
+          }
+          showToast(`−${entry} ⭐ за вхід`);
+        }
+        watch(d);
+      } catch (e) { showToast(e.message); }
+    })();
   }
 })();
 </script>
