@@ -460,7 +460,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
             <button onclick="openSeka()" class="col-span-2 rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-950 to-slate-950 border border-amber-300/40 h-32 flex flex-col justify-between active:scale-[0.97] transition">
               <span class="self-start text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-amber-200">2–4 гравці • за запрошенням</span>
               <div class="absolute right-3 bottom-2 text-5xl">🃏</div>
-              <span class="relative z-10 text-base font-black text-white">Сєка<br/><span class="text-[11px] text-amber-300">вхід від 50 фішок</span></span>
+              <span class="relative z-10 text-base font-black text-white">Сєка<br/><span class="text-[11px] text-amber-300">вхід від 10 ⭐</span></span>
             </button>
 
             <button onclick="document.getElementById('casesSection').scrollIntoView({behavior:'smooth'})" class="rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-fuchsia-600/80 via-indigo-700/80 to-blue-900/90 border border-white/15 h-32 flex flex-col justify-between active:scale-[0.97] transition">
@@ -1074,7 +1074,15 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
     // =========================================================
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
-      try { tg.ready(); tg.expand(); tg.setHeaderColor('#0d1025'); tg.setBackgroundColor('#0d1025'); } catch (e) {}
+      try {
+        tg.ready();
+        tg.expand();
+        // setHeaderColor / setBackgroundColor з’явились з Bot API 6.1 — на 6.0 дають помилку в консоль
+        if (typeof tg.isVersionAtLeast === 'function' && tg.isVersionAtLeast('6.1')) {
+          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0d1025');
+          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#0d1025');
+        }
+      } catch (e) {}
     }
 
     // Generate subtle cosmic floating stars
@@ -2384,8 +2392,8 @@ document.getElementById('promoOpenBtn').addEventListener('click', () => {
       <button data-seka-n="3" class="py-2 rounded-xl text-xs font-black border border-white/15">3</button>
       <button data-seka-n="4" class="py-2 rounded-xl text-xs font-black border border-white/15">4</button>
     </div>
-    <label class="block text-xs text-slate-300">Вхід з кожного гравця, фішки (мінімум 50)
-      <input id="sekaStake" type="number" min="50" step="1" value="50" inputmode="numeric" class="mt-1 w-full rounded-xl bg-black/40 border border-white/15 p-2.5 text-white font-black"/></label>
+    <label class="block text-xs text-slate-300">Вхід з кожного гравця, ⭐ (мінімум 10)
+      <input id="sekaStake" type="number" min="10" step="1" value="10" inputmode="numeric" class="mt-1 w-full rounded-xl bg-black/40 border border-white/15 p-2.5 text-white font-black"/></label>
     <button id="sekaInvite" class="btn-gold w-full py-3 rounded-2xl text-xs font-black text-slate-950">Створити стіл і запросити</button>
     <button id="sekaTrain" class="w-full py-2.5 rounded-2xl text-xs font-black border border-white/20">Тренування з ботами</button>
     <div id="sekaTable" class="space-y-2" aria-live="polite"></div>
@@ -2430,7 +2438,7 @@ document.getElementById('promoOpenBtn').addEventListener('click', () => {
     if (json === last) return; // не стирати введену ставку під час опитування
     last = json; roomId = d.roomId;
     const mine = d.turn === d.me, two = d.players.filter(p => p.in).length === 2;
-    $('sekaTable').innerHTML = `<p class="text-xs text-center">Банк ${d.pot} • ставка ${d.bet} • ваші фішки ${d.chips}</p>` +
+    $('sekaTable').innerHTML = `<p class="text-xs text-center">Банк ${d.pot} ⭐ • ставка ${d.bet} ⭐ • ваш баланс ${d.chips} ⭐</p>` +
       d.players.map(p => `<div class="rounded-xl p-2 border ${p.id === d.turn ? 'border-amber-300' : 'border-white/10'} flex justify-between items-center text-xs ${p.in ? '' : 'opacity-40'}"><b>${esc(p.name)}</b><span class="flex gap-1">${cards(p.hand)}</span><b>${p.score ?? ''}</b></div>`).join('') +
       `<p class="text-center text-xs font-black text-amber-300">${d.status === 'wait' ? `Чекаємо гравців: ${d.players.length}/${d.need}` : esc(d.msg || (mine ? 'Ваш хід' : ''))}</p>` +
       (d.status === 'wait' ? `<div class="flex">${btn('invite', 'Запросити друзів')}</div>` : '') +
@@ -2454,7 +2462,8 @@ document.getElementById('promoOpenBtn').addEventListener('click', () => {
   }
   $('sekaInvite').onclick = async () => {
     const stake = Number($('sekaStake').value);
-    if (!Number.isInteger(stake) || stake < 50) return showToast('Мінімальний вхід: 50 фішок');
+    if (!Number.isInteger(stake) || stake < 10) return showToast('Мінімальний вхід: 10 ⭐');
+    if (typeof state !== 'undefined' && state.balance < stake) return showToast('Недостатньо ⭐ на балансі');
     try { watch(await api('create', { players, stake })); }
     catch (e) { showToast(e.message); }
   };
