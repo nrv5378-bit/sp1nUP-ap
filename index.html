@@ -460,7 +460,7 @@ body #inventoryGrid>*,body #caseDropsList>*,body #rouletteStrip>*,body .ti-btn,b
             <button onclick="openSeka()" class="col-span-2 rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-950 to-slate-950 border border-amber-300/40 h-32 flex flex-col justify-between active:scale-[0.97] transition">
               <span class="self-start text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-amber-200">2–4 гравці • за запрошенням</span>
               <div class="absolute right-3 bottom-2 text-5xl">🃏</div>
-              <span class="relative z-10 text-base font-black text-white">Сєка<br/><span class="text-[11px] text-amber-300">вхід від 50 ⭐</span></span>
+              <span class="relative z-10 text-base font-black text-white">Сєка<br/><span class="text-[11px] text-amber-300">вхід від 50 фішок</span></span>
             </button>
 
             <button onclick="document.getElementById('casesSection').scrollIntoView({behavior:'smooth'})" class="rounded-3xl p-3.5 text-left relative overflow-hidden bg-gradient-to-br from-fuchsia-600/80 via-indigo-700/80 to-blue-900/90 border border-white/15 h-32 flex flex-col justify-between active:scale-[0.97] transition">
@@ -2229,12 +2229,13 @@ renderClicker(); setInterval(renderClicker, 30000);
     <input id="bjBet" type="number" min="2" step="1" value="10" class="w-full px-3 py-2 rounded-2xl bg-black/45 border border-white/15 text-center">
     <button id="bjDeal" class="btn-purple w-full py-3 rounded-2xl font-black">Роздати</button>
     <div class="flex gap-2"><button id="bjHit" class="flex-1 py-3 rounded-2xl bg-white/10 font-black" disabled>Ще</button><button id="bjStand" class="flex-1 py-3 rounded-2xl bg-white/10 font-black" disabled>Досить</button></div>
+    <div class="flex gap-2"><button id="bjDouble" class="flex-1 py-3 rounded-2xl bg-white/10 font-black" disabled>2× ставка</button><button id="bjSplit" class="flex-1 py-3 rounded-2xl bg-white/10 font-black" disabled>Спліт</button></div>
   </div>
 </div>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  let deck = [], me = [], dealer = [], bet = 0, playing = false;
+  let deck = [], me = [], dealer = [], bet = 0, playing = false, hands = [], cur = 0;
   const newDeck = () => {
     const d = [];
     for (const s of ['♠','♥','♦','♣']) for (const r of ['A','2','3','4','5','6','7','8','9','10','J','Q','K']) d.push({ r, s });
@@ -2258,40 +2259,78 @@ renderClicker(); setInterval(renderClicker, 30000);
       else if (old.outerHTML.replace(/&nbsp;/g, '') !== html) old.outerHTML = html;
     });
   };
+  const val = (c) => score([c]);
   const show = (hide) => {
     draw('bjP', me.map(card));
-    $('bjPs').textContent = score(me);
+    $('bjPs').textContent = score(me) + (hands.length > 1 ? ` (рука ${cur + 1} з 2)` : '');
     draw('bjD', hide ? [card(dealer[0]), back] : dealer.map(card));
     $('bjDs').textContent = hide ? '?' : score(dealer);
   };
-  const controls = () => { $('bjHit').disabled = $('bjStand').disabled = !playing; $('bjDeal').disabled = $('bjBet').disabled = playing; };
+  const controls = () => {
+    $('bjHit').disabled = $('bjStand').disabled = !playing;
+    $('bjDeal').disabled = $('bjBet').disabled = playing;
+    const h = hands[cur], can = playing && me.length === 2 && h.bet <= state.balance;
+    $('bjDouble').disabled = !can;
+    $('bjSplit').disabled = !(can && hands.length === 1 && val(me[0]) === val(me[1]));
+  };
+  const take = (v) => { state.balance -= v; state.turnover += v; saveState(); updateHeaderAndStats(); };
   const finish = () => {
     playing = false;
-    const p = score(me), d = score(dealer), pn = p === 21 && me.length === 2, dn = d === 21 && dealer.length === 2;
-    let pay = 0, msg = 'Програш';
-    if (p > 21) msg = 'Перебір';
-    else if (pn && !dn) { pay = bet + Math.floor(bet * 1.5); msg = 'Блекджек!'; }
-    else if (dn && !pn) msg = 'У дилера блекджек';
-    else if (d > 21 || p > d) { pay = bet * 2; msg = 'Виграш!'; }
-    else if (p === d) { pay = bet; msg = 'Нічия, ставку повернуто'; }
-    if (testMode) { pay = bet * 2; msg = 'Тестовий виграш'; }
-    state.balance += pay; saveState(); updateHeaderAndStats();
-    $('bjMsg').textContent = pay > bet ? `${msg} +${pay - bet} ⭐` : msg;
+    const d = score(dealer), dn = d === 21 && dealer.length === 2;
+    let total = 0, staked = 0;
+    const res = hands.map((h) => {
+      const p = score(h.c), pn = hands.length === 1 && p === 21 && h.c.length === 2;
+      let pay = 0, msg = 'Програш';
+      if (p > 21) msg = 'Перебір';
+      else if (pn && !dn) { pay = h.bet + Math.floor(h.bet * 1.5); msg = 'Блекджек!'; }
+      else if (dn && !pn) msg = 'У дилера блекджек';
+      else if (d > 21 || p > d) { pay = h.bet * 2; msg = 'Виграш!'; }
+      else if (p === d) { pay = h.bet; msg = 'Нічия'; }
+      if (testMode) { pay = h.bet * 2; msg = 'Тестовий виграш'; }
+      total += pay; staked += h.bet;
+      return msg;
+    });
+    state.balance += total; saveState(); updateHeaderAndStats();
+    const diff = total - staked;
     show(false); controls();
+    $('bjMsg').textContent = `${res.join(' / ')} (${diff > 0 ? '+' : ''}${diff} ⭐)`;
   };
-  const stand = () => { while (score(dealer) < 17) dealer.push(deck.pop()); finish(); };
+  // Наступна рука після спліту, а коли руки закінчились — хід дилера
+  const stand = () => {
+    if (cur < hands.length - 1) {
+      me = hands[++cur].c; show(true); controls();
+      if (hands[cur].aces || score(me) === 21) stand();
+      return;
+    }
+    if (hands.some((h) => score(h.c) <= 21)) while (score(dealer) < 17) dealer.push(deck.pop());
+    finish();
+  };
+  const hit = () => { me.push(deck.pop()); show(true); controls(); if (score(me) >= 21) stand(); };
   $('bjDeal').addEventListener('click', () => {
     const v = Number($('bjBet').value);
     if (playing) return;
     if (!Number.isInteger(v) || v < 2) { showToast('Мінімальна ставка 2 ⭐'); return; }
     if (v > state.balance) { showToast('Недостатньо ⭐'); return; }
-    bet = v; state.balance -= bet; state.turnover += bet; saveState(); updateHeaderAndStats();
-    $('bjP').innerHTML = $('bjD').innerHTML = ''; deck = newDeck(); me = [deck.pop(), deck.pop()]; dealer = [deck.pop(), deck.pop()]; playing = true;
+    bet = v; take(bet);
+    $('bjP').innerHTML = $('bjD').innerHTML = ''; deck = newDeck(); me = [deck.pop(), deck.pop()]; dealer = [deck.pop(), deck.pop()];
+    hands = [{ c: me, bet }]; cur = 0; playing = true;
     $('bjMsg').textContent = 'Твій хід'; show(true); controls();
     if (score(me) === 21 || score(dealer) === 21) finish();
   });
-  $('bjHit').addEventListener('click', () => { if (!playing) return; me.push(deck.pop()); show(true); if (score(me) > 21) finish(); else if (score(me) === 21) stand(); });
+  $('bjHit').addEventListener('click', () => { if (playing) hit(); });
   $('bjStand').addEventListener('click', () => { if (playing) stand(); });
+  $('bjDouble').addEventListener('click', () => {
+    if (!playing || me.length !== 2 || hands[cur].bet > state.balance) return;
+    take(hands[cur].bet); hands[cur].bet *= 2; me.push(deck.pop()); show(true); stand();
+  });
+  $('bjSplit').addEventListener('click', () => {
+    if ($('bjSplit').disabled) return;
+    take(bet);
+    const aces = me[0].r === 'A', second = [me.pop(), deck.pop()];
+    me.push(deck.pop()); hands[0].aces = aces; hands.push({ c: second, bet, aces });
+    $('bjP').innerHTML = ''; show(true); controls();
+    if (aces || score(me) === 21) stand();
+  });
   $('bjOpenBtn').addEventListener('click', () => $('bjModal').classList.replace('hidden', 'flex'));
   $('bjClose').addEventListener('click', () => { if (!playing) $('bjModal').classList.replace('flex', 'hidden'); });
 })();
@@ -2345,10 +2384,10 @@ document.getElementById('promoOpenBtn').addEventListener('click', () => {
       <button data-seka-n="3" class="py-2 rounded-xl text-xs font-black border border-white/15">3</button>
       <button data-seka-n="4" class="py-2 rounded-xl text-xs font-black border border-white/15">4</button>
     </div>
-    <label class="block text-xs text-slate-300">Вхід з кожного гравця, ⭐ (мінімум 50)
+    <label class="block text-xs text-slate-300">Вхід з кожного гравця, фішки (мінімум 50)
       <input id="sekaStake" type="number" min="50" step="1" value="50" inputmode="numeric" class="mt-1 w-full rounded-xl bg-black/40 border border-white/15 p-2.5 text-white font-black"/></label>
     <button id="sekaInvite" class="btn-gold w-full py-3 rounded-2xl text-xs font-black text-slate-950">Створити стіл і запросити</button>
-    <button id="sekaTrain" class="w-full py-2.5 rounded-2xl text-xs font-black border border-white/20">Тренування з ботами (без зірок)</button>
+    <button id="sekaTrain" class="w-full py-2.5 rounded-2xl text-xs font-black border border-white/20">Тренування з ботами</button>
     <div id="sekaTable" class="space-y-2" aria-live="polite"></div>
   </div>
 </div>
@@ -2370,26 +2409,54 @@ document.getElementById('promoOpenBtn').addEventListener('click', () => {
   window.openSeka = () => { pick(players); $('sekaModal').classList.replace('hidden', 'flex'); };
   window.closeSeka = () => $('sekaModal').classList.replace('flex', 'hidden');
 
-  // Стіл створює лише сервер: він перевіряє оплату, тасує колоду та визначає переможця
+  const SEKA_URL = 'https://sp1nup-backend1.onrender.com'; // адреса сервера, напр. https://my-seka.onrender.com
+  let roomId = '', timer = 0;
   async function api(path, body) {
-    if (!state.liveMode || !state.apiUrl) throw new Error('offline');
-    const r = await fetch(state.apiUrl + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    if (!SEKA_URL) throw new Error('Сервер Сєки ще не підключений');
+    const r = await fetch(SEKA_URL + '/api/seka/' + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...body, initData: (tg && tg.initData) || '' })
     });
-    if (!r.ok) throw new Error(r.status);
-    return r.json();
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    return d;
   }
-
+  const esc = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+  const cards = h => h ? h.map(c => `<span class="bg-white rounded-md px-2 py-2 font-black ${'♥♦'.includes(c.s) ? 'text-red-600' : 'text-slate-900'}">${c.r}${c.s}</span>`).join('') : '🂠 🂠 🂠';
+  const btn = (a, t) => `<button data-a="${a}" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-black">${t}</button>`;
+  let last = '';
+  function render(d) {
+    const json = JSON.stringify(d);
+    if (json === last) return; // не стирати введену ставку під час опитування
+    last = json; roomId = d.roomId;
+    const mine = d.turn === d.me, two = d.players.filter(p => p.in).length === 2;
+    $('sekaTable').innerHTML = `<p class="text-xs text-center">Банк ${d.pot} • ставка ${d.bet} • ваші фішки ${d.chips}</p>` +
+      d.players.map(p => `<div class="rounded-xl p-2 border ${p.id === d.turn ? 'border-amber-300' : 'border-white/10'} flex justify-between items-center text-xs ${p.in ? '' : 'opacity-40'}"><b>${esc(p.name)}</b><span class="flex gap-1">${cards(p.hand)}</span><b>${p.score ?? ''}</b></div>`).join('') +
+      `<p class="text-center text-xs font-black text-amber-300">${d.status === 'wait' ? `Чекаємо гравців: ${d.players.length}/${d.need}` : esc(d.msg || (mine ? 'Ваш хід' : ''))}</p>` +
+      (d.status === 'wait' ? `<div class="flex">${btn('invite', 'Запросити друзів')}</div>` : '') +
+      (mine ? `<input id="sekaRaise" type="number" value="${d.bet * 2}" class="w-full rounded-xl bg-black/40 border border-white/15 p-2 text-white"><div class="flex gap-2">${btn('fold', 'Пас')}${btn('call', 'Підтримати ' + d.bet)}${btn('raise', 'Підняти')}${two ? btn('open', 'Вскритись') : ''}</div>` : '');
+    $('sekaTable').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+      const type = b.dataset.a;
+      if (type === 'invite') {
+        const url = 'https://t.me/share/url?url=' + encodeURIComponent(d.inviteLink) + '&text=' + encodeURIComponent('Заходь у Сєку!');
+        return tg && tg.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
+      }
+      try { render(await api('action', { roomId, type, amount: Number($('sekaRaise').value) })); }
+      catch (e) { showToast(e.message); }
+    });
+  }
+  function watch(d) {
+    last = ''; render(d);
+    clearInterval(timer);
+    timer = setInterval(async () => {
+      try { render(await api('state', { roomId })); } catch (e) { console.warn(e); }
+    }, 2000);
+  }
   $('sekaInvite').onclick = async () => {
     const stake = Number($('sekaStake').value);
-    if (!Number.isInteger(stake) || stake < 50) return showToast('Мінімальний вхід — 50 ⭐');
-    try {
-      const d = await api('/api/seka/create', { players, stake });
-      const url = 'https://t.me/share/url?url=' + encodeURIComponent(d.inviteLink) + '&text=' + encodeURIComponent('Заходь у Сєку! Вхід ' + stake + ' ⭐');
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
-    } catch (e) { showToast('Сервер Сєки ще не підключений. Зірки не списано.'); }
+    if (!Number.isInteger(stake) || stake < 50) return showToast('Мінімальний вхід: 50 фішок');
+    try { watch(await api('create', { players, stake })); }
+    catch (e) { showToast(e.message); }
   };
 
   // Очки: одна масть сумується; два тузи = 22; три однакові = сума трьох; три шістки = 34
@@ -2426,9 +2493,7 @@ document.getElementById('promoOpenBtn').addEventListener('click', () => {
   const room = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
   if (room && room.startsWith('seka_')) {
     openSeka();
-    api('/api/seka/join', { roomId: room.slice(5) })
-      .then(() => showToast('Ви за столом'))
-      .catch(() => showToast('Не вдалося приєднатися до столу'));
+    api('join', { roomId: room.slice(5) }).then(watch).catch(e => showToast(e.message));
   }
 })();
 </script>
